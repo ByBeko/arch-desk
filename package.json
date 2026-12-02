@@ -1,0 +1,60 @@
+{
+  "name": "arch-desk",
+  "productName": "Arch Desk",
+  "version": "0.1.0",
+  "description": "Windows için masaüstü widget'ları, şeffaf görev çubuğu, duvar kağıdı motoru, müzik ve oyun araçları",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/build-ico.js",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/josefin-sans": "^5.3.0",
+    "@fontsource/julius-sans-one": "^5.3.0",
+    "@fontsource/major-mono-display": "^5.3.0",
+    "@fontsource/michroma": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.0",
+    "@fontsource/poiret-one": "^5.3.0",
+    "@fontsource/raleway": "^5.3.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "author": "ByBeko",
+  "build": {
+    "appId": "com.arch.desk",
+    "productName": "Arch Desk",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "native/bin/**/*",
+      "package.json",
+      "!**/*.bak"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Arch Desk",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    }
+  }
+}

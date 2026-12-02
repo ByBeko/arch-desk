@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    body { height: 100vh; display: flex; align-items: center; padding: 0 4px; }
+    .bar { flex: 1; height: calc(100% - 8px); display: flex; align-items: center; gap: 10px; padding: 0 6px 0 5px; border-radius: 8px;
+      background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); transition: background .15s; position: relative; overflow: hidden; }
+    .bar:hover { background: rgba(255,255,255,.14); }
+    .art { width: 30px; height: 30px; border-radius: 6px; flex: none; background: rgba(255,255,255,.12) center/cover; display: grid; place-items: center; font-size: 15px; color: var(--text-2); cursor: pointer; }
+    .art.has { color: transparent; }
+    .txt { flex: 1; min-width: 0; line-height: 1.2; cursor: pointer; }
+    .marquee { overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .marquee span { display: inline-block; }
+    /* sürekli animasyon ekran kartını meşgul eder; yalnızca fare üstündeyken kayar */
+    .bar:hover .marquee.run span { animation: scroll var(--dur, 10s) linear infinite; padding-right: 40px; }
+    @keyframes scroll { 0%, 15% { transform: translateX(0); } 100% { transform: translateX(var(--shift)); } }
+    .t { font-size: 12px; font-weight: 600; }
+    .a { font-size: 11px; color: var(--text-2); }
+    .ctrl { display: flex; flex: none; }
+    .ctrl .icon-btn { width: 28px; height: 28px; font-size: 14px; border-radius: 6px; }
+    .ctrl .bgbtn { margin-left: 2px; opacity: .7; } .ctrl .bgbtn.on { opacity: 1; color: var(--accent); background: rgba(255,255,255,.12); }
+    .prog { position: absolute; left: 6px; right: 6px; bottom: 1px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.12); }
+    .prog div { height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+    .idle { color: var(--text-2); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <div class="art" id="art"></div>
+    <div class="txt" id="txt">
+      <div class="marquee t" id="t"><span></span></div>
+      <div class="marquee a" id="a"><span></span></div>
+    </div>
+    <div class="ctrl">
+      <button class="icon-btn" data-cmd="prev"></button>
+      <button class="icon-btn" data-cmd="toggle" id="play"></button>
+      <button class="icon-btn" data-cmd="next"></button>
+      <button class="icon-btn bgbtn" id="bg" title="Video ve sözleri masaüstü arka planı yap"></button>
+    </div>
+    <div class="prog"><div id="fill"></div></div>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    $('[data-cmd=prev]').innerHTML = ICONS.prev;
+    $('[data-cmd=next]').innerHTML = ICONS.next;
+    // Şarkı alanı her zaman Arch Desk'teki YouTube Music'i açar; hiçbir şey çalmıyorken oynat tuşu da
+    const playing = () => Media.state.hasSession && Media.state.title;
+    $$('[data-cmd]').forEach((b) => (b.onclick = () => (b.id === 'play' && !playing() ? aura.send('music:open') : Media.cmd(b.dataset.cmd))));
+    $('#art').onclick = $('#txt').onclick = () => aura.send('music:open');
+    // müzik videosu + sözler masaüstü arka planı
+    const bg = $('#bg');
+    bg.innerHTML = ICONS.lyrics;
+    bg.onclick = (e) => { e.stopPropagation(); aura.send('musicbg:toggle'); };
+    const showBg = (st) => { const on = !!st.musicBg?.enabled; bg.classList.toggle('on', on); bg.title = on ? 'Video ve sözler arka planını kapat' : 'Video ve sözleri masaüstü arka planı yap'; };
+    aura.on('settings', showBg);
+    aura.invoke('settings:get').then(showBg);
+    $('#bar').onwheel = (e) => { Media.cmd(e.deltaY < 0 ? 'vol+' : 'vol-'); aura.send('flyout:show', 'volume'); };
+
+    function setMarquee(el, text) {
+      const span = $('span', el);
+      if (span.textContent === text) return;
+      span.textContent = text;
+      el.classList.remove('run');
+      requestAnimationFrame(() => {
+        const over = span.scrollWidth - el.clientWidth;
+        if (over > 2) { el.style.setProperty('--shift', `-${over + 40}px`); el.style.setProperty('--dur', `${4 + over / 25}s`); el.classList.add('run'); }
+      });
+    }
+    Media.on((s, thumb) => {
+      const has = s.hasSession && s.title;
+      setMarquee($('#t'), has ? s.title : 'Şu an çalan yok');
+      setMarquee($('#a'), has ? (s.artist || appLabel(s.app)) : 'Müziği aç');
+      $('#play').innerHTML = s.status === 'Playing' ? ICONS.pause : ICONS.play;
+      $('#art').style.backgroundImage = thumb ? `url("${thumb}")` : '';
+      $('#art').classList.toggle('has', !!thumb);
+      $('#art').innerHTML = thumb ? '' : ICONS.music;
+    });
+    setInterval(() => {
+      const s = Media.state;
+      $('#fill').style.width = s.duration ? `${(100 * Media.position()) / s.duration}%` : '0';
+    }, 500);
+    Media.init();
+  </script>
+</body>
+</html>

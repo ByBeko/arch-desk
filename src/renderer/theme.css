@@ -1,0 +1,23 @@
+:root {
+  --font: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.72);
+  --text-3: rgba(255, 255, 255, 0.5);
+  --glass: rgba(18, 22, 40, 0.26);
+  --glass-2: rgba(255, 255, 255, 0.10);
+  --glass-3: rgba(255, 255, 255, 0.16);
+  --stroke: rgba(255, 255, 255, 0.10);
+  --accent: #ff8a3d;
+  --radius: 22px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; user-select: none; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+svg { width: 1em; height: 1em; display: block; }
+input, textarea, select { font: inherit; color: inherit; }
+.icon-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; transition: background .15s, transform .1s; }
+.icon-btn:hover { background: var(--glass-3); }
+.icon-btn:active { transform: scale(.92); }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

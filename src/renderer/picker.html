@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Duvar Kağıtları</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; background: rgba(22, 24, 36, .45); }
+    .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px 20px; -webkit-app-region: drag; }
+    .top > * { -webkit-app-region: no-drag; }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 8px 0 0; -webkit-app-region: drag; }
+    .search { flex: 1; max-width: 340px; background: rgba(255,255,255,.07); border: 1px solid var(--stroke); border-bottom-color: rgba(255,255,255,.3); border-radius: 6px; padding: 7px 12px; outline: 0; font-size: 13px; }
+    .search:focus { border-bottom: 2px solid var(--accent); }
+    .tabs { display: flex; gap: 4px; }
+    .tab { padding: 6px 12px; border-radius: 6px; font-size: 13px; color: var(--text-2); }
+    .tab:hover { background: rgba(255,255,255,.06); }
+    .tab.on { background: rgba(255,255,255,.1); color: #fff; }
+    .spacer { flex: 1; }
+    .tool { height: 32px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; gap: 7px; font-size: 13px; background: rgba(255,255,255,.06); border: 1px solid var(--stroke); }
+    .tool:hover { background: rgba(255,255,255,.11); }
+    .tool svg { font-size: 15px; }
+    select.tool { outline: 0; } select.tool option { background: #2a2c3a; }
+    .card .on-mon { position: absolute; bottom: 30px; left: 6px; font-size: 10px; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: #12172b; font-weight: 600; }
+    .x { width: 36px; height: 32px; border-radius: 6px; display: grid; place-items: center; font-size: 15px; }
+    .x:hover { background: #c42b1c; }
+    .scroll { flex: 1; min-height: 0; overflow-y: auto; }
+    .scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 8px; }
+    .grid { padding: 6px 20px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; }
+    .grid::-webkit-scrollbar { width: 8px; } .grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 8px; }
+    .card::before { content: ''; display: block; padding-top: 62.5%; }
+    .card img { position: absolute; inset: 0; }
+    .card { position: relative; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.06); cursor: pointer; outline: 2px solid transparent; transition: transform .12s, outline-color .12s; }
+    .card:hover { transform: translateY(-2px); outline-color: rgba(255,255,255,.35); }
+    .card.cur { outline-color: var(--accent); }
+    .card.sel { outline-color: #fff; }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card .noimg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--text-3); }
+    .card .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; background: linear-gradient(transparent, rgba(0,0,0,.75)); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .card .meta span { flex: 1; min-width: 0; }
+    .card .type { position: absolute; top: 6px; left: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.55); }
+    .card .fav { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; color: rgba(255,255,255,.75); background: rgba(0,0,0,.4); opacity: 0; transition: opacity .12s; }
+    .card:hover .fav, .card .fav.on { opacity: 1; }
+    .card .fav.on { color: #ffd54f; }
+    .card .del { position: absolute; top: 4px; right: 38px; height: 28px; min-width: 28px; padding: 0 7px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 13px; background: rgba(0,0,0,.5); opacity: 0; }
+    .card:hover .del { opacity: 1; }
+    .card .del:hover, .card .del.ask { background: #c42b1c; }
+    .card .del.get:hover { background: #1f6feb; }
+    .empty { grid-column: 1/-1; text-align: center; padding: 60px; color: var(--text-2); line-height: 1.7; }
+    .foot { padding: 8px 20px 12px; font-size: 12px; color: var(--text-3); display: flex; gap: 18px; }
+    kbd { font-family: inherit; background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Duvar Kağıtları</h1>
+    <input class="search" id="q" placeholder="Ara…" autofocus />
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-f="all">Tümü</button>
+      <button class="tab" data-f="fav">Favoriler</button>
+      <button class="tab" data-f="own">Benim</button>
+      <button class="tab" data-f="scene">Scene</button>
+      <button class="tab" data-f="video">Video</button>
+      <button class="tab" data-f="web">Web</button>
+    </div>
+    <div class="spacer"></div>
+    <select class="tool" id="monitor" title="Hangi monitöre uygulansın" hidden></select>
+    <button class="tool" id="add" title="Kendi resim veya videonu ekle"></button>
+    <button class="tool" id="props" title="Açık duvar kağıdının ayarları"></button>
+    <button class="tool" id="rand" title="Rastgele (Ctrl+Alt+R)"></button>
+    <button class="tool" id="pause" title="Wallpaper Engine'i duraklat/devam ettir"></button>
+    <button class="tool" id="refresh" title="Kütüphaneyi yeniden tara"></button>
+    <button class="x" id="close"></button>
+  </div>
+  <div class="scroll"><div class="grid" id="grid"></div></div>
+  <div class="foot"><span><kbd>Enter</kbd> uygula</span><span><kbd>←→↑↓</kbd> gez</span><span><kbd>F</kbd> favori</span><span><kbd>Esc</kbd> kapat</span><span id="count"></span></div>
+  <script src="common.js"></script>
+  <script>
+    $('#rand').innerHTML = ICONS.shuffle + 'Rastgele';
+    $('#refresh').innerHTML = ICONS.refresh;
+    $('#close').innerHTML = ICONS.close;
+    let paused = false;
+    const setPauseBtn = () => ($('#pause').innerHTML = (paused ? ICONS.play + 'Devam' : ICONS.pause + 'Duraklat'));
+    setPauseBtn();
+
+    let data = { items: [], current: null, perMonitor: {} }, settings = {}, filter = 'all', sel = -1, shown = [];
+    // seçili hedef: null = tüm monitörler
+    let monitor = null;
+    aura.invoke('displays:list').then((list) => {
+      if (list.length < 2) return;
+      const box = $('#monitor');
+      box.innerHTML = '<option value="">Tüm monitörler</option>' + list.map((d) => `<option value="${d.index}">Monitör ${d.index + 1}${d.primary ? ' (ana)' : ''}</option>`).join('');
+      box.hidden = false;
+      box.onchange = () => { monitor = box.value === '' ? null : +box.value; render(); };
+    });
+    const monitorsOf = (id) => Object.entries(data.perMonitor || {}).filter(([, e]) => e.id === id).map(([i]) => +i + 1);
+    async function load(force) {
+      [data, settings] = await Promise.all([aura.invoke('wallpaper:list', force), aura.invoke('settings:get')]);
+      render();
+    }
+    function render() {
+      const q = $('#q').value.trim().toLocaleLowerCase('tr');
+      const favs = settings.wallpaper?.favorites || [];
+      shown = data.items.filter((i) =>
+        (filter === 'all' || (filter === 'fav' ? favs.includes(i.id) : filter === 'own' ? i.source === 'own' : i.type === filter)) &&
+        (!q || i.title.toLocaleLowerCase('tr').includes(q) || i.tags.join(' ').toLocaleLowerCase('tr').includes(q)));
+      const grid = $('#grid');
+      if (!data.installed && !data.items.length) { grid.innerHTML = `<div class="empty">Wallpaper Engine bulunamadı.<br><b>Ekle</b> düğmesiyle kendi resim veya videonuzu ekleyin.</div>`; return; }
+      if (!shown.length) { grid.innerHTML = `<div class="empty">${filter === 'fav' ? 'Henüz favori yok — kartlardaki ★ ile ekleyin.' : filter === 'own' ? 'Henüz duvar kağıdın yok — <b>Ekle</b> düğmesiyle resim veya video seç.' : 'Sonuç yok.'}</div>`; return; }
+      grid.innerHTML = shown.map((i, n) => `
+        <div class="card ${(monitor === null ? i.id === data.current : data.perMonitor?.[monitor]?.id === i.id) ? 'cur' : ''} ${n === sel ? 'sel' : ''}" data-n="${n}">
+          ${monitorsOf(i.id).length ? `<div class="on-mon">Monitör ${monitorsOf(i.id).join(' + ')}</div>` : ''}
+          ${i.preview ? `<img loading="lazy" src="${esc(i.preview)}" />` : `<div class="noimg">${ICONS.image}</div>`}
+          <div class="type">${esc(i.type)}</div>
+          ${i.source !== 'own' ? `<button class="del get" data-get="${esc(i.id)}" title="Yalnızca görüntüyü indir (Wallpaper Engine olmadan kullanılır)">İndir</button>` : ''}
+          ${i.source === 'own' ? `<button class="del" data-del="${esc(i.id)}" title="Listeden kaldır">${ICONS.close}</button>` : ''}
+          <button class="fav ${favs.includes(i.id) ? 'on' : ''}" data-fav="${esc(i.id)}">${ICONS.star}</button>
+          <div class="meta"><span class="ellipsis">${esc(i.title)}</span></div>
+        </div>`).join('');
+      $('#count').textContent = `${shown.length} / ${data.items.length} duvar kağıdı`;
+    }
+    async function apply(i) {
+      if (!i) return;
+      await aura.invoke('wallpaper:apply', i.id, monitor);
+      await load();
+    }
+    async function toggleFav(id) {
+      const favs = new Set(settings.wallpaper.favorites);
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      settings = await aura.invoke('settings:set', { wallpaper: { favorites: [...favs] } });
+      render();
+    }
+    $('#grid').onclick = (e) => {
+      const g = e.target.closest('[data-get]');
+      if (g) {
+        e.stopPropagation();
+        g.textContent = 'İndiriliyor…';
+        aura.invoke('wallpaper:import', g.dataset.get).then((r) => {
+          g.textContent = !r ? 'Olmadı' : r.preview ? 'Önizleme indi' : 'İndirildi';
+        });
+        return;
+      }
+      const d = e.target.closest('[data-del]');
+      if (d) {
+        e.stopPropagation();
+        if (d.classList.contains('ask')) return aura.invoke('wallpaper:remove', d.dataset.del);
+        d.classList.add('ask'); d.textContent = 'Sil?';
+        d.onmouseleave = () => { d.classList.remove('ask'); d.innerHTML = ICONS.close; };
+        return;
+      }
+      const f = e.target.closest('[data-fav]');
+      if (f) { e.stopPropagation(); return toggleFav(f.dataset.fav); }
+      const c = e.target.closest('.card'); if (c) { sel = +c.dataset.n; apply(shown[sel]); }
+    };
+    $('#tabs').onclick = (e) => {
+      const t = e.target.closest('.tab'); if (!t) return;
+      $$('.tab').forEach((x) => x.classList.toggle('on', x === t)); filter = t.dataset.f; sel = -1; render();
+    };
+    $('#q').oninput = () => { sel = -1; render(); };
+    $('#add').innerHTML = ICONS.plus + 'Ekle';
+    $('#add').onclick = async () => {
+      const r = await aura.invoke('wallpaper:add');
+      if (r.added) $('[data-f=own]').click();
+    };
+    aura.on('wallpaper:changed', () => load(true));
+    $('#props').innerHTML = ICONS.gear + 'Ayarlar';
+    $('#props').onclick = () => aura.send('win:open', 'panel', 'wallpaper');
+    $('#rand').onclick = () => { aura.send('wallpaper:step', 'random'); setTimeout(load, 300); };
+    $('#pause').onclick = () => { paused = !paused; aura.send('wallpaper:control', paused ? 'pause' : 'play'); setPauseBtn(); };
+    $('#refresh').onclick = () => load(true);
+    $('#close').onclick = () => aura.send('win:close');
+    aura.on('wallpaper:current', () => load());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return aura.send('win:close');
+      const cols = Math.max(1, Math.floor($('#grid').clientWidth / 202));
+      const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (mv && document.activeElement !== $('#q') || (mv && (e.key === 'ArrowDown' || e.key === 'ArrowUp'))) {
+        e.preventDefault(); $('#q').blur();
+        sel = Math.max(0, Math.min(shown.length - 1, sel + mv)); render();
+        $(`.card[data-n="${sel}"]`)?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && sel >= 0) apply(shown[sel]);
+      else if ((e.key === 'f' || e.key === 'F') && sel >= 0 && document.activeElement !== $('#q')) toggleFav(shown[sel].id);
+    });
+    load();
+  </script>
+</body>
+</html>

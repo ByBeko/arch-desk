@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    body { height: 100vh; display: flex; align-items: center; justify-content: flex-end; padding: 0 4px; }
+    .bar { display: flex; align-items: center; height: calc(100% - 8px); padding: 0 4px; border-radius: 8px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .item { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 46px; padding: 0 8px; line-height: 1.2; cursor: pointer; }
+    .item + .item { border-left: 1px solid rgba(255,255,255,.12); }
+    .item b { font-size: 12px; font-weight: 600; } .item small { font-size: 10px; color: var(--text-2); }
+  </style>
+</head>
+<body>
+  <div class="bar" id="bar"></div>
+  <script src="common.js"></script>
+  <script>
+    let settings = {}, sys = {}, weather = null, weatherAt = 0, battery = null, rates = null, btc = null, ratesAt = 0, btcAt = 0;
+    const sw = { acc: 0, run: null }, tm = { left: 1500, run: null };
+    async function loadRates() {
+      if (Date.now() - ratesAt < 3600000) return;
+      ratesAt = Date.now();
+      try { const r = (await fetch('https://open.er-api.com/v6/latest/USD').then((x) => x.json())).rates; rates = { usd: r.TRY.toFixed(2), eur: (r.TRY / r.EUR).toFixed(2) }; } catch {}
+    }
+    async function loadBtc() {
+      if (Date.now() - btcAt < 300000) return;
+      btcAt = Date.now();
+      try { const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=try').then((x) => x.json()); btc = `${(r.bitcoin.try / 1e6).toFixed(2)}M`; } catch {}
+    }
+    const speed = (k) => (k >= 1024 ? `${(k / 1024).toFixed(1)}M` : `${Math.round(k || 0)}K`);
+    // kimlik -> () => [üst satır, alt satır] ya da null
+    const ITEMS = {
+      cpu: () => [`%${sys.cpu ?? '-'}`, 'CPU'],
+      ram: () => [`%${sys.ram ?? '-'}`, 'RAM'],
+      gpu: () => (sys.gpu ? [`%${sys.gpu.load} ${sys.gpu.temp}°`, 'GPU'] : null),
+      net: () => [`↓${speed(sys.net?.down)} ↑${speed(sys.net?.up)}`, 'Ağ'],
+      disk: () => (sys.diskFree != null ? [`${sys.diskFree} GB`, 'C: boş'] : null),
+      weather: () => (weather ? [`${weather.temp}°C`, settings.city || ''] : null),
+      battery: () => (battery ? [`%${Math.round(battery.level * 100)}`, battery.charging ? 'Şarjda' : 'Pil'] : null),
+      date: () => { const d = new Date(); return [d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }), d.toLocaleDateString('tr-TR', { weekday: 'long' })]; },
+      seconds: () => { const d = new Date(); return [`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`, 'Saat']; },
+      volume: () => (Media.state.volume != null ? [Media.state.muted ? 'Sessiz' : `%${Media.state.volume}`, 'Ses'] : null),
+      uptime: () => (sys.uptime != null ? [`${Math.floor(sys.uptime / 3600)}s ${Math.floor((sys.uptime % 3600) / 60)}d`, 'Açık'] : null),
+      usd: () => (rates ? [`${rates.usd}₺`, 'USD'] : null),
+      eur: () => (rates ? [`${rates.eur}₺`, 'EUR'] : null),
+      btc: () => (btc ? [btc, 'BTC ₺'] : null),
+      moon: () => { const a = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588 + 29.530588) % 29.530588; return [['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.round((a / 29.530588) * 8) % 8], 'Ay']; },
+      yearleft: () => { const d = new Date(); return [`${Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 86400000)}`, 'gün kaldı']; },
+      stopwatch: () => [fmtTime(sw.acc + (sw.run ? (Date.now() - sw.run) / 1000 : 0)), 'Krono'],
+      timer: () => [fmtTime(Math.max(0, Math.ceil(tm.run ? tm.left - (Date.now() - tm.run) / 1000 : tm.left))), '25 dk'],
+      a_screenshot: () => ['✂', 'Alıntı'],
+      a_desktop: () => ['▭', 'Masaüstü'],
+      a_lock: () => ['🔒', 'Kilitle'],
+      a_mute: () => [Media.state.muted ? '🔇' : '🔊', 'Sustur'],
+      a_wallpaper: () => ['🖼', 'Duvar'],
+      a_calc: () => ['🧮', 'Hesap'],
+      a_clipboard: () => ['📋', 'Pano'],
+      week: () => { const d = new Date(), s = new Date(d.getFullYear(), 0, 1); return [`${Math.ceil(((d - s) / 86400000 + ((s.getDay() + 6) % 7) + 1) / 7)}.`, 'Hafta']; },
+    };
+    async function loadWeather() {
+      if (Date.now() - weatherAt < 900000) return;
+      weatherAt = Date.now();
+      try {
+        const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(settings.city || 'Istanbul')}`).then((r) => r.json());
+        const c = g.results[0];
+        const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.latitude}&longitude=${c.longitude}&current=temperature_2m`).then((r) => r.json());
+        weather = { temp: Math.round(w.current.temperature_2m) };
+      } catch { weather = null; }
+    }
+    let last = '';
+    function render() {
+      const chosen = settings.taskbarInfo?.items || [];
+      if (chosen.includes('weather')) loadWeather();
+      if (chosen.includes('usd') || chosen.includes('eur')) loadRates();
+      if (chosen.includes('btc')) loadBtc();
+      const html = chosen.map((id) => { const v = ITEMS[id]?.(); return v ? `<div class="item" data-id="${id}"><b>${esc(v[0])}</b><small>${esc(v[1])}</small></div>` : ''; }).join('');
+      if (html !== last) { last = html; $('#bar').innerHTML = html; $('#bar').hidden = !html; aura.send('taskinfo:width', Math.ceil($('#bar').getBoundingClientRect().width) + 10); }
+    }
+    // düğmeler işlemi yapar; sayaçlar tıklayınca başlar, sağ tıkla sıfırlanır; diğerleri ayarları açar
+    $('#bar').onclick = (e) => {
+      const id = e.target.closest('.item')?.dataset.id;
+      if (!id) return;
+      if (id.startsWith('a_')) { const a = id.slice(2); return a === 'mute' ? Media.cmd('mute') : a === 'wallpaper' ? aura.send('win:open', 'picker') : a === 'clipboard' ? aura.send('clipboard:popup') : aura.send('task:action', a); }
+      if (id === 'stopwatch') { if (sw.run) { sw.acc += (Date.now() - sw.run) / 1000; sw.run = null; } else sw.run = Date.now(); return render(); }
+      if (id === 'timer') { if (tm.run) { tm.left -= (Date.now() - tm.run) / 1000; tm.run = null; } else { if (tm.left <= 0) tm.left = 1500; tm.run = Date.now(); } return render(); }
+      if (id === 'volume') return aura.send('flyout:show', 'volume');
+      aura.send('win:open', 'panel', 'taskbar');
+    };
+    $('#bar').oncontextmenu = (e) => {
+      const id = e.target.closest('.item')?.dataset.id;
+      if (id === 'stopwatch') Object.assign(sw, { acc: 0, run: null });
+      if (id === 'timer') Object.assign(tm, { left: 1500, run: null });
+      render();
+    };
+    $('#bar').onwheel = (e) => { if (['volume', 'a_mute'].includes(e.target.closest('.item')?.dataset.id)) Media.cmd(e.deltaY < 0 ? 'vol+' : 'vol-'); };
+    setInterval(() => { if (tm.run && tm.left - (Date.now() - tm.run) / 1000 <= 0) { tm.left = 0; tm.run = null; new Notification('Süre doldu', { body: '25 dakikalık sayaç bitti.' }); } }, 1000);
+    Media.init();
+    aura.on('sys', (d) => { sys = d; render(); });
+    aura.on('settings', (s) => { settings = s; render(); });
+    navigator.getBattery?.().then((b) => (battery = b));
+    aura.invoke('settings:get').then((s) => { settings = s; render(); });
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Arch Desk</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="panel.css" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+</head>
+<body>
+  <div class="titlebar">
+    <div class="brand"><span class="logo"></span>Arch Desk</div>
+    <label class="search"><input id="search" placeholder="Ayarlarda ara" /><span id="search-ic"></span></label>
+    <div class="winbtns"><button id="min">—</button><button id="max">▢</button><button id="close"></button></div>
+  </div>
+  <div class="shell">
+    <nav id="nav"></nav>
+    <main id="main">
+      <!-- Ana sayfa -->
+      <section class="page" data-page="home">
+        <div class="home-hero"><span class="logo"></span><div><b>Arch Desk</b><p>Masaüstünü, müziği ve oyun performansını tek yerden yönet. Soldaki menüden ya da aşağıdan bir bölüm seç.</p></div></div>
+        <div class="stats" id="home-stats"></div>
+        <div class="row update" id="home-driver" hidden><div class="l"><b id="home-driver-title"></b><small id="home-driver-info"></small></div><button class="btn accent" id="home-driver-go">İndirme sayfası</button></div>
+        <h3>Hızlı ayarlar</h3>
+        <div class="quick" id="quick"></div>
+        <h3>Hızlı işlemler</h3>
+        <div class="actions" id="home-actions"></div>
+        <h3>Tüm ayarlar</h3>
+        <div class="cards" id="cards"></div>
+        <h3>Klavye kısayolları</h3>
+        <div class="keys" id="keys"></div>
+      </section>
+
+      <!-- Ekran düzeni -->
+      <section class="page" data-page="layout">
+        <h2 class="big">Ekran Düzeni</h2>
+        <div class="row"><div class="l"><b>Masaüstü widget'larını göster</b><small><kbd>Ctrl+Alt+H</kbd></small></div><label class="tg"><input type="checkbox" data-k="showWidgets" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Çalışma alanı sayısı</b><small>Numaraya tıklayınca o sanal masaüstüne geçilir, yoksa oluşturulur</small></div>
+          <select data-k="workspaces" data-num><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
+        <p class="hint"><b>Nasıl kullanılır:</b> kutuyu sürükle → yerini değiştir · tıkla ya da üzerinde tekerleği çevir → boyutunu ayarla · × → kaldır. Kaldırdıklarını aşağıdaki listeden geri ekleyebilirsin.</p>
+        <div class="stage-wrap"><div class="stage" id="stage"></div></div>
+        <div class="size-bar" id="size-bar"></div>
+        <div class="row"><div class="l"><b>Izgaraya oturt</b><small>Sürüklerken 10 piksellik adımlarla yerleşir (Alt basılıyken serbest)</small></div><label class="tg"><input type="checkbox" data-k="layoutSnap.grid" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Diğer widget'lara hizala</b><small>Kenarlar ve ortalar yakınsa eşitlenir, kılavuz çizgisi görünür; ekranın ortası da hizalanır</small></div><label class="tg"><input type="checkbox" data-k="layoutSnap.align" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Hizalarken boyutları da eşitle</b><small>Aynı sütundaki widget'lar aynı genişliğe getirilir ve alt alta düzgünce dizilir</small></div><label class="tg"><input type="checkbox" data-k="layoutSnap.size" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Tümünü hizala</b><small>Bütün widget'ları ızgaraya oturtur; aynı sıradakilerin üstlerini, aynı sütundakilerin sollarını (ve açıksa genişliklerini) eşitler</small></div><button class="btn accent" id="align-all">Hizala</button></div>
+        <div class="between"><h3>Widget'lar</h3><button class="btn" id="pos-reset">Tüm konum ve boyutları sıfırla</button></div>
+        <div class="wl-tools"><div class="wl-tabs" id="wl-tabs"></div><input type="text" id="wl-q" placeholder="Widget ara…" spellcheck="false" /></div>
+        <div class="wgrid" id="widget-list"></div>
+      </section>
+
+      <!-- Uygulamalar -->
+      <section class="page" data-page="apps">
+        <h2 class="big">Uygulamalar</h2>
+        <p class="hint">Anahtarı kapattığın uygulama masaüstündeki Uygulamalar kutusundan kalkar; bilgisayardan silinmez. Listede olmayan bir programı veya dosyayı <b>+ Ekle</b> ile ekleyebilirsin.</p>
+        <div class="app-tools">
+          <input type="text" id="app-q" placeholder="Uygulama ara" />
+          <button class="btn accent" id="app-add">+ Ekle</button>
+          <button class="btn" id="app-all">Tümünü göster</button>
+          <button class="btn" id="app-none">Tümünü gizle</button>
+        </div>
+        <p class="hint" id="app-count"></p>
+        <div id="app-list"></div>
+      </section>
+
+      <!-- Oyun modu -->
+      <section class="page" data-page="boost">
+        <h2 class="big">Oyun Modu</h2>
+        <div class="row"><div class="l"><b id="boost-title">Oyun modu kapalı</b><small id="boost-msg">Seçtiğin işlemler yalnızca düğmeye bastığında yapılır.</small></div><button class="btn accent" id="boost-go">Hızlandır</button></div>
+        <div class="row"><div class="l"><b>Yüksek performans güç planı</b><small>Oyun modunu kapatınca eski plana dönülür</small></div><label class="tg"><input type="checkbox" id="boost-power" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Belleği boşalt</b><small id="mem-msg">Hiçbir uygulama kapanmaz</small></div><button class="btn" id="mem-go">Şimdi boşalt</button><label class="tg"><input type="checkbox" id="boost-mem" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Oyun açılınca otomatik hızlandır</b><small>Öncelik, bellek ve güç planı; oyun kapanınca eski plana dönülür</small></div><label class="tg"><input type="checkbox" data-k="games.auto" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Oyun içi gösterge</b><small>FPS, CPU, RAM, ekran kartı ve oyun süresi · <kbd>Ctrl+Alt+F</kbd> · pencereli / kenarlıksız oyunlarda, yalnızca oyun öndeyken görünür</small></div><button class="btn" id="overlay-test">Aç / kapat</button><label class="tg" title="Oyun açılınca göster"><input type="checkbox" data-k="games.overlay" /><span></span></label></div>
+        <div class="row"><div class="l"><b>FPS yetkisi</b><small id="fps-msg">Kontrol ediliyor…</small></div><button class="btn accent" id="fps-go" hidden>Yetki ver</button></div>
+        <div class="between"><h3>Hızlandırırken kapatılacak uygulamalar</h3><button class="btn" id="proc-refresh">Yenile</button></div>
+        <p class="hint">İşaretlediklerine nazikçe kapanma isteği gönderilir; zorla sonlandırılmaz. Tepsiye küçülen uygulamalar açık kalabilir.</p>
+        <div id="proc-list"></div>
+      </section>
+
+      <!-- Oyunlarım -->
+      <section class="page" data-page="games">
+        <h2 class="big">Oyunlarım</h2>
+        <div class="app-tools"><button class="btn accent" id="game-add">+ Oyun ekle</button><button class="btn" id="game-refresh">Yenile</button></div>
+        <p class="hint">Kapağa tıklayınca oyun açılır. <b>Profil</b> ile oyuna özel hızlandırma ayarlarını seçersin.</p>
+        <div class="games" id="game-grid"></div>
+        <div id="game-profile"></div>
+      </section>
+
+      <!-- Temizlik ve hız -->
+      <section class="page" data-page="speed">
+        <h2 class="big">Temizlik & Hız</h2>
+        <div class="between"><h3>Gereksiz dosya temizliği</h3><button class="btn" id="junk-scan">Tara</button></div>
+        <p class="hint" id="junk-msg">Yalnızca bir günden eski dosyalar silinir. Silinenler geri dönüşüm kutusuna gitmez.</p>
+        <div id="junk-list"></div>
+        <button class="btn" id="junk-clean" hidden>Seçilenleri temizle</button>
+        <div class="between"><h3>Açılışta başlayan programlar</h3><button class="btn" id="startup-refresh">Yenile</button></div>
+        <p class="hint">Kapattığın program silinmez, yalnızca Windows açılırken başlamaz (Görev Yöneticisi ile aynı ayar).</p>
+        <div id="startup-list"></div>
+        <h3>Ağ</h3>
+        <div class="row"><div class="l"><b>DNS önbelleğini temizle</b><small id="dns-msg">Bağlantı sorunlarında işe yarar</small></div><button class="btn" id="dns-go">Temizle</button></div>
+      </section>
+
+      <!-- Fragma -->
+      <section class="page" data-page="fragma">
+        <h2 class="big">Fragma</h2>
+        <p class="hint">Fragma, internet sağlayıcının site adına bakarak engellediği siteleri (ör. Discord, Roblox) açmaya yarayan ayrı bir programdır. VPN değildir; yalnızca engelli sitelere giden bağlantıyı değiştirir ve Windows proxy ayarını kullanır. Kurup kurmamak sana kalmış; Arch Desk onu kendiliğinden kurmaz. Bulunduğun yerdeki yasaları kendin kontrol et.</p>
+        <p><button class="btn" id="fr-site">İndirme sayfasını aç</button></p>
+        <div class="row"><div class="l"><b id="fr-title">Kontrol ediliyor…</b><small id="fr-msg">Engellenen sitelere (Discord, Roblox, …) erişim</small></div><button class="btn accent" id="fr-toggle" hidden></button></div>
+        <h3>Siteler</h3>
+        <div class="app-tools"><input type="text" id="fr-host" placeholder="Engelli site ekle (örnek: ornek.com)" /><button class="btn" id="fr-add">+ Ekle</button></div>
+        <p class="hint" id="fr-add-msg"></p>
+        <pre class="output" id="fr-list"></pre>
+        <div class="between"><h3>Engel testi</h3><button class="btn" id="fr-probe">Test et</button></div>
+        <pre class="output" id="fr-probe-out" hidden></pre>
+        <h3>Proxy kullanmayan uygulamalar</h3>
+        <div class="row"><div class="l"><b>Uygulama desteği</b><small id="fr-apps-msg">Discord ve Roblox gibi uygulamalar için. Windows yönetici onayı ister ve hosts dosyasını değiştirir.</small></div><button class="btn" id="fr-apps-on">Aç</button><button class="btn" id="fr-apps-off">Kapat</button></div>
+      </section>
+
+      <!-- NVIDIA -->
+      <section class="page" data-page="nvidia">
+        <h2 class="big">Ekran & Grafik</h2>
+        <div id="nv-cards"><div class="row"><div class="l"><b>Ekran kartı okunuyor…</b></div></div></div><p class="hint" id="nv-note" hidden></p>
+        <div class="between"><h3>Oyunları yüksek performanslı kartta çalıştır</h3><div><button class="btn accent" id="nv-all">Tümüne uygula</button> <button class="btn" id="nv-undo">Geri al</button></div></div>
+        <p class="hint" id="nv-msg">Windows'un grafik tercihi ayarlanır; oyun bir sonraki açılışta geçerli olur.</p>
+        <div id="nv-games"></div>
+        <div id="nv-3d" hidden>
+          <h3>3D ayarları (sürücü profili)</h3>
+          <div class="row"><div class="l"><b>Oyun</b><small id="nv-profile">Ayarlar oyun başına yazılır; bir sonraki açılışta geçerli olur.</small></div><select id="nv-game"></select></div>
+          <div id="nv-settings"></div>
+          <div class="app-tools"><button class="btn accent" id="nv-apply">Uygula</button><button class="btn" id="nv-perf">Performans ayarı</button><button class="btn" id="nv-quality">Kalite ayarı</button><button class="btn" id="nv-3d-undo">Tümünü geri al</button></div>
+          <p class="hint" id="nv-3d-msg">"En yüksek performans" güç ayarı dizüstünde ısıyı ve pil tüketimini artırır.</p>
+        </div>
+        <h3>Renk ve filtreler</h3>
+        <div class="row column"><div class="l"><b>Hazır filtreler</b><small>Tüm ekrana uygulanır; özel tam ekrandaki oyunlarda görünmeyebilir. Arch Desk kapanınca renkler normale döner.</small></div><div class="chips" id="color-presets"></div></div>
+        <div class="row"><div class="l"><b>Doygunluk</b><small id="c-sat"></small></div><input type="range" min="0" max="200" data-color="saturation" /></div>
+        <div class="row"><div class="l"><b>Parlaklık</b><small id="c-bri"></small></div><input type="range" min="-25" max="25" data-color="brightness" /></div>
+        <div class="row"><div class="l"><b>Karşıtlık</b><small id="c-con"></small></div><input type="range" min="60" max="140" data-color="contrast" /></div>
+        <div class="row"><div class="l"><b>Renk sıcaklığı</b><small id="c-war"></small></div><input type="range" min="-50" max="50" data-color="warmth" /></div>
+        <h3>Oyun grafik ayarları</h3>
+        <p class="hint" id="opt-msg">Oyunun kendi ayar dosyası hazır bir düzeye getirilir; ilk hâli yedeklenir. Şimdilik League of Legends ve Roblox desteklenir.</p>
+        <div id="opt-list"></div>
+        <h3>Ekran: çözünürlük ve yenileme hızı</h3>
+        <p class="hint" id="nv-rate-msg">Değişirken ekran kısa süre kararabilir. 15 saniye içinde onaylamazsan eski ayara döner.</p>
+        <div id="nv-monitors"></div>
+        <h3>Eşitleme</h3>
+        <div class="row"><div class="l"><b>Dikey eşitleme (V-Sync)</b><small>NVIDIA sürücüsüyle Oyunlarım'daki bütün oyunlara uygulanır. Kapalı: en yüksek FPS, en düşük gecikme (yırtılma olabilir). Hızlı: yırtılmasız ve düşük gecikmeli. Eski değerler yedeklenir, aşağıdaki NVIDIA ayarlarından geri alınabilir.</small></div>
+          <select id="sync-vsync"><option value="default">Sürücü varsayılanı</option><option value="1620202130">Uygulama belirlesin</option><option value="138504007">Kapalı</option><option value="1199655232">Açık</option><option value="411601032">Hızlı (Fast Sync)</option></select></div>
+        <div class="row"><div class="l"><b>Pencereli oyunlar için iyileştirme</b><small>Pencereli ve kenarlıksız oyunlarda gecikmeyi azaltır, FPS'i artırabilir (Windows → Ekran → Grafik)</small></div><label class="tg"><input type="checkbox" id="sync-windowed" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Değişken yenileme hızı</b><small>G-Sync / FreeSync destekli ekranda, desteklemeyen oyunlarda da değişken yenilemeyi açar</small></div><label class="tg"><input type="checkbox" id="sync-vrr" /><span></span></label></div>
+        <p class="hint" id="sync-msg"></p>
+      </section>
+
+      <!-- Görev çubuğu -->
+      <section class="page" data-page="taskbar">
+        <h2 class="big">Görev Çubuğu</h2>
+        <h3>Görev çubuğu widget'ı (müzik)</h3>
+        <div class="row"><div class="l"><b>Etkin</b><small>Önceki, oynat/duraklat, sonraki ve çalan şarkı</small></div><label class="tg"><input type="checkbox" data-k="taskbarMusic.enabled" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Müzik yokken gizle</b></div><label class="tg"><input type="checkbox" data-k="taskbarMusic.hideWhenIdle" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Konum</b></div>
+          <select data-k="taskbarMusic.position"><option value="left">Sol</option><option value="center">Orta</option><option value="right">Sağ</option></select></div>
+        <div class="row"><div class="l"><b>Kaydırma</b><small id="off-v"></small></div><input type="range" min="0" max="900" data-k="taskbarMusic.offset" data-num /></div>
+        <div class="row"><div class="l"><b>Genişlik</b><small id="w-v"></small></div><input type="range" min="200" max="480" data-k="taskbarMusic.width" data-num /></div>
+        <div class="row"><div class="l"><b>Video ve sözler arka planı</b><small>Çalan şarkının videosu (sessiz) ve sözleri masaüstünün arka planı olur. Müzik widget'ındaki ekran düğmesi de açıp kapatır. Kaynaklar: YouTube, lrclib.net</small></div><label class="tg"><input type="checkbox" data-k="musicBg.enabled" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Arka planda sözler</b></div><label class="tg"><input type="checkbox" data-k="musicBg.lyrics" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Arka planda video</b><small>Kapalıysa kapak resmi bulanık gösterilir</small></div><label class="tg"><input type="checkbox" data-k="musicBg.video" /><span></span></label></div>
+        <h3>Dinamik ada</h3>
+        <div class="row"><div class="l"><b>Etkin</b><small>Ekranın üst ortasında çalan şarkı; üzerine gelince büyür, şarkı değişince kısa süre açılır</small></div><label class="tg"><input type="checkbox" data-k="island.enabled" /><span></span></label></div>
+        <h3>Görev çubuğu bilgi widget'ı</h3>
+        <div class="row"><div class="l"><b>Etkin</b><small>Seçtiğin bilgiler görev çubuğunda yan yana durur</small></div><label class="tg"><input type="checkbox" data-k="taskbarInfo.enabled" /><span></span></label></div>
+        <div class="row column"><div class="l"><b>Gösterilecekler</b></div><div class="chips" id="ti-items"></div></div>
+        <div class="row"><div class="l"><b>Sağdan uzaklık</b><small id="ti-v"></small></div><input type="range" min="0" max="1200" data-k="taskbarInfo.offset" data-num /></div>
+        <h3>Şeffaflık</h3>
+        <div class="row"><div class="l"><b>Görünüm</b><small id="tb-engine">Yarı şeffaf mod Arch Desk'in kendisidir; diğerleri arka planda TranslucentTB ile uygulanır</small></div>
+          <select data-k="taskbar.mode"><option value="off">Varsayılan (Windows)</option><option value="own">Yarı şeffaf (TranslucentTB gerekmez)</option><option value="clear">Tam şeffaf</option><option value="tint">Renkli şeffaf</option><option value="blur">Bulanık</option><option value="acrylic">Akrilik</option></select></div>
+        <div class="row"><div class="l"><b>Görünürlük (yarı şeffaf mod)</b><small id="op-v"></small></div><input type="range" min="25" max="100" data-k="taskbar.opacity" data-num /></div>
+        <div class="row"><div class="l"><b>Renk tonu</b><small>Renkli / bulanık / akrilik modları için</small></div><input type="color" id="tb-color" /><input type="range" id="tb-alpha" min="0" max="255" style="width:120px" /></div>
+      </section>
+
+      <!-- Müzik -->
+      <section class="page" data-page="music">
+        <div class="ytm-head"><h2 class="big">Müzik</h2><select id="music-provider"></select><button class="btn" id="music-browser">Tarayıcıda aç</button></div>
+        <div id="music-note" class="music-note" hidden><b></b><p>Bu hizmet kopya korumalı ses kullandığı için uygulamanın içinde çalamıyor. Tarayıcı penceresinde açılır; hesabınla orada giriş yaparsın.</p><button class="btn accent" id="music-open">Aç</button></div>
+        <div id="ytm-host"></div>
+      </section>
+
+      <!-- Pano geçmişi -->
+      <section class="page" data-page="clipboard">
+        <h2 class="big">Pano Geçmişi</h2>
+        <div class="row"><div class="l"><b>Kopyaladıklarımı kaydet</b><small>Açık olduğu sürece kopyalanan metinler yalnızca bu bilgisayarda, şifreli saklanır. Parolalar da kaydedilebilir; parola yöneticilerinin gizli işaretledikleri kaydedilmez.</small></div><label class="tg"><input type="checkbox" data-k="clipboard.enabled" /><span></span></label></div>
+        <div class="app-tools"><input type="text" id="clip-q" placeholder="Kopyalananlarda ara" /><button class="btn" id="clip-clear">Tümünü sil</button></div>
+        <p class="hint" id="clip-count"></p>
+        <div id="clip-list"></div>
+      </section>
+
+      <!-- Açılır pencereler -->
+      <section class="page" data-page="flyout">
+        <h2 class="big">Açılır Pencereler</h2>
+        <div class="row"><div class="l"><b>Şarkı değişince medya penceresi</b></div><label class="tg"><input type="checkbox" data-k="flyout.onTrackChange" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Ayrıntılı ses penceresi</b><small>Ses değişince çıkış aygıtını ve ses gelen uygulamaları gösterir</small></div><label class="tg"><input type="checkbox" data-k="flyout.volumeKeys" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Önizleme</b></div><button class="btn" id="fly-test">Göster</button></div>
+      </section>
+
+      <!-- Duvar kağıdı -->
+      <section class="page" data-page="wallpaper">
+        <h2 class="big">Duvar Kağıdı</h2>
+        <p class="hint">Kendi resim ve videoların ek program gerektirmez. Hazır ve hareketli duvar kağıtları için istersen Wallpaper Engine (Steam, ücretli) ya da Lively Wallpaper (ücretsiz) kurabilirsin; Wallpaper Engine kitaplığın burada kendiliğinden görünür.</p>
+        <p><button class="btn" data-link="wallpaper-engine">Wallpaper Engine sayfası</button> <button class="btn" data-link="lively">Lively Wallpaper sayfası</button></p>
+        <div class="row" id="wp-drop"><div class="l"><b>Kendi duvar kağıdını ekle</b><small id="wp-msg">Resim (jpg, png, webp, gif, bmp) veya video (mp4, webm). Buraya sürükleyip de bırakabilirsin.</small></div><button class="btn accent" id="wp-add">+ Ekle</button></div>
+        <div class="row"><div class="l"><b>Wallpaper Engine kütüphanesi</b><small><kbd>Ctrl+Alt+W</kbd> · sonraki <kbd>Ctrl+Alt+→</kbd> · önceki <kbd>Ctrl+Alt+←</kbd> · rastgele <kbd>Ctrl+Alt+R</kbd></small></div><button class="btn accent" id="picker">Seçiciyi aç</button></div>
+        <div class="row"><div class="l"><b>Otomatik değiştir</b><small>Dakika (0 = kapalı)</small></div><input type="text" data-k="wallpaper.rotateMinutes" data-num style="width:80px;min-width:80px" /></div>
+        <div class="row"><div class="l"><b>Sadece favoriler arasında döndür</b></div><label class="tg"><input type="checkbox" data-k="wallpaper.rotateFavoritesOnly" /><span></span></label></div>
+      <h3>Wallpaper Engine</h3>
+        <div class="row wrap"><div class="l"><b>Oynatma</b></div>
+          <button class="btn" data-we="play">Devam</button><button class="btn" data-we="pause">Duraklat</button><button class="btn" data-we="stop">Durdur</button>
+          <button class="btn" data-we="mute">Sesi kapat</button><button class="btn" data-we="unmute">Sesi aç</button></div>
+        <div class="row wrap"><div class="l"><b>Masaüstü simgeleri</b></div><button class="btn" data-we="hideIcons">Gizle</button><button class="btn" data-we="showIcons">Göster</button></div>
+        <div class="row"><div class="l"><b>Wallpaper Engine uygulaması</b><small>Performans ve genel ayarlar için</small></div><button class="btn" id="we-open">Aç</button></div>
+        <div class="between"><h3>Duvar kağıdının ayarları</h3><div><select id="we-monitor"></select> <button class="btn" id="we-refresh">Yenile</button></div></div>
+        <p class="hint" id="we-title"></p>
+        <div id="we-props"></div>
+      </section>
+
+      <!-- Saat & hava -->
+      <section class="page" data-page="clock">
+        <h2 class="big">Saat & Hava</h2>
+        <div class="row"><div class="l"><b>Ortadaki saatin dili</b></div><select data-k="clockLang"><option value="en">English (THURSDAY)</option><option value="tr">Türkçe (PERŞEMBE)</option></select></div>
+        <div class="row"><div class="l"><b>Ortadaki saatin boyutu</b><small id="sc-v"></small></div><input type="range" min="0.5" max="2" step="0.05" data-k="clockScale" data-num /></div>
+        <div class="row column"><div class="l"><b>Saat yazı tipi</b><small id="font-v"></small></div><div class="fonts" id="fonts"></div><div><button class="btn" id="font-pick">Kendi fontunu seç…</button></div></div>
+        <div class="row"><div class="l"><b>Hava durumu şehri</b></div><input type="text" data-k="city" /></div>
+        <div class="row column"><div class="l"><b>Dünya saatleri</b><small>İsim ve saat dilimi (örn. Europe/London)</small></div>
+          <div id="wc"></div><div><button class="btn" id="wc-add">+ Ekle</button> <button class="btn accent" id="wc-save">Kaydet</button> <small id="wc-msg"></small></div></div>
+      </section>
+
+      <!-- Sistem -->
+      <section class="page" data-page="system">
+        <h2 class="big">Sistem</h2>
+        <div class="row"><div class="l"><b>Windows ile başlat</b></div><label class="tg"><input type="checkbox" data-k="autostart" /><span></span></label></div>
+        <div class="row"><div class="l"><b>Yönetim paneli kısayolu</b></div><kbd>Ctrl+Alt+P</kbd></div>
+      </section>
+      <p class="hint" id="no-result" hidden>Sonuç yok.</p>
+    </main>
+  </div>
+  <script src="common.js"></script>
+  <script src="fonts/list.js"></script>
+  <script src="widgets-list.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

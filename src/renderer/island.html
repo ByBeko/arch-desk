@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html, body { height: 100vh; }
+    body { display: flex; justify-content: center; align-items: flex-start; }
+    .isl { width: 100%; height: 100%; border-radius: 19px; background: rgba(8, 9, 14, .92); border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 6px 18px rgba(0,0,0,.35); overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; text-shadow: none; }
+    .isl.big { border-radius: 26px; padding: 12px 14px; justify-content: flex-start; }
+    .row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .art { width: 24px; height: 24px; border-radius: 6px; flex: none; background: rgba(255,255,255,.12) center/cover; display: grid; place-items: center; font-size: 13px; color: var(--text-2); }
+    .art.has { color: transparent; }
+    .big .art { width: 52px; height: 52px; border-radius: 12px; font-size: 22px; }
+    .txt { flex: 1; min-width: 0; line-height: 1.2; cursor: pointer; }
+    .t { font-size: 12.5px; font-weight: 600; } .a { font-size: 11px; color: var(--text-2); display: none; }
+    .big .t { font-size: 14px; } .big .a { display: block; }
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
+    .eq i { width: 3px; height: 30%; border-radius: 2px; background: var(--accent); }
+    .playing .eq i { animation: eq .9s ease-in-out infinite alternate; }
+    .eq i:nth-child(2) { animation-delay: -.3s !important; } .eq i:nth-child(3) { animation-delay: -.6s !important; }
+    @keyframes eq { from { height: 25%; } to { height: 100%; } }
+    .ctrl { display: none; justify-content: center; gap: 6px; margin-top: 6px; }
+    .big .ctrl { display: flex; } .big .eq { display: none; }
+    .ctrl .icon-btn { width: 30px; height: 30px; font-size: 15px; }
+    .prog { display: none; height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,.14); }
+    .big .prog { display: block; } .prog div { height: 100%; width: 0; border-radius: 3px; background: var(--accent); }
+    .idle .t { color: var(--text-2); font-weight: 500; }
+    .note { display: none; align-items: center; gap: 12px; }
+    .notif .note { display: flex; } .notif > .row, .notif > .ctrl, .notif > .prog { display: none !important; }
+    .notif { justify-content: center !important; }
+    .note .ni { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; font-size: 20px; background: var(--accent); color: #111; }
+    .note div { min-width: 0; line-height: 1.25; } .note b { display: block; font-size: 13.5px; } .note span { display: block; font-size: 12px; color: var(--text-2); }
+  </style>
+</head>
+<body>
+  <div class="isl" id="isl">
+    <div class="row">
+      <div class="art" id="art"></div>
+      <div class="txt" id="txt"><div class="t ellipsis" id="t"></div><div class="a ellipsis" id="a"></div></div>
+      <div class="eq"><i></i><i></i><i></i></div>
+    </div>
+    <div class="prog"><div id="fill"></div></div>
+    <div class="note"><span class="ni" id="ni"></span><div><b class="ellipsis" id="nt"></b><span class="ellipsis" id="nb"></span></div></div>
+    <div class="ctrl">
+      <button class="icon-btn" data-cmd="prev"></button>
+      <button class="icon-btn" data-cmd="toggle" id="play"></button>
+      <button class="icon-btn" data-cmd="next"></button>
+      <button class="icon-btn" id="bg" title="Video ve sözler arka planı"></button>
+    </div>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    // Küçükken hap, fare üstüne gelince ya da şarkı değişince büyür
+    const isl = $('#isl');
+    $('[data-cmd=prev]').innerHTML = ICONS.prev;
+    $('[data-cmd=next]').innerHTML = ICONS.next;
+    $('#bg').innerHTML = ICONS.lyrics;
+    $('#bg').onclick = () => aura.send('musicbg:toggle');
+    $$('[data-cmd]').forEach((b) => (b.onclick = () => Media.cmd(b.dataset.cmd)));
+    $('#txt').onclick = $('#art').onclick = () => aura.send('music:open');
+
+    let hover = false, peekUntil = 0, noteUntil = 0, big = null;
+    function size() {
+      const note = Date.now() < noteUntil;
+      const want = note ? 'note' : hover || Date.now() < peekUntil ? 'big' : 'small';
+      if (want === big) return;
+      big = want;
+      isl.classList.toggle('big', want !== 'small');
+      isl.classList.toggle('notif', note);
+      aura.send('island:size', want === 'small' ? 210 : 380, want === 'big' ? 128 : want === 'note' ? 66 : 38);
+    }
+    // Arch Desk bildirimleri (zamanlayıcı, telefondan dosya, pil...) adada birkaç saniye görünür
+    aura.on('island:notify', (n) => {
+      $('#ni').innerHTML = ICONS[n.icon] || ICONS.bell;
+      $('#nt').textContent = n.title; $('#nb').textContent = n.body;
+      noteUntil = Date.now() + 4500; size();
+    });
+    isl.onmouseenter = () => { hover = true; size(); };
+    isl.onmouseleave = () => { hover = false; size(); };
+    setInterval(size, 500);
+
+    let lastKey = null;
+    Media.on((s, thumb) => {
+      const has = s.hasSession && s.title;
+      isl.classList.toggle('idle', !has);
+      isl.classList.toggle('playing', s.status === 'Playing');
+      $('#t').textContent = has ? s.title : 'Arch Desk';
+      $('#a').textContent = has ? s.artist || appLabel(s.app) : 'Müziği aç';
+      $('#play').innerHTML = s.status === 'Playing' ? ICONS.pause : ICONS.play;
+      $('#art').style.backgroundImage = thumb ? `url("${thumb}")` : '';
+      $('#art').classList.toggle('has', !!thumb);
+      $('#art').innerHTML = thumb ? '' : ICONS.music;
+      // şarkı değişince birkaç saniye açılır (bildirim gibi)
+      const key = has ? s.title + '|' + (s.artist || '') : '';
+      if (lastKey !== null && key && key !== lastKey) { peekUntil = Date.now() + 4000; size(); }
+      lastKey = key;
+    });
+    setInterval(() => {
+      const s = Media.state;
+      if (big === 'big') $('#fill').style.width = s.duration ? `${(100 * Media.position()) / s.duration}%` : '0';
+    }, 500);
+    Media.init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+body { width: 100vw; height: 100vh; text-shadow: var(--shadow); }
+.widget { position: absolute; transition: opacity .3s; }
+.widget[hidden] { display: none !important; }
+.circle { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); display: grid; place-items: center; font-size: 15px; transition: background .15s; }
+.circle:hover { background: var(--glass-3); }
+.pin { width: 18px; height: 18px; display: inline-block; }
+
+/* ---------- Takvim ---------- */
+#calendar { left: 210px; top: 56px; width: 300px; }
+#calendar header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; padding: 0 4px 8px 4px; }
+.cal-nav { display: flex; gap: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cal-grid .wd { color: var(--text-2); font-size: 12.5px; padding-bottom: 4px; }
+.cal-grid .d { height: 28px; display: grid; place-items: center; }
+.cal-grid .d span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.cal-grid .d.other { color: var(--text-3); }
+.cal-grid .d.today span { background: rgba(255,255,255,.9); color: #1b2140; font-weight: 600; text-shadow: none; }
+.cal-grid .d.weekend:not(.today) { color: rgba(255, 214, 214, .95); }
+
+/* ---------- Notlar & Yapılacaklar ---------- */
+.panel { width: 300px; min-height: 64px; }
+.panel header { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 0 4px; }
+.panel h3 { margin: 0; font-weight: 400; font-size: 26px; letter-spacing: .2px; }
+.add-btn { width: 44px; height: 44px; border-radius: 14px; background: rgba(40, 46, 80, .55); display: grid; place-items: center; font-size: 22px; transition: background .15s; }
+.add-btn:hover { background: rgba(70, 80, 130, .7); }
+#notes { left: 210px; top: 360px; }
+#todo { left: 210px; top: 620px; }
+.list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 190px; overflow-y: auto; padding-right: 2px; }
+.list::-webkit-scrollbar { width: 4px; } .list::-webkit-scrollbar-thumb { background: var(--glass-3); border-radius: 4px; }
+.note { position: relative; background: var(--glass); border: 1px solid var(--stroke); border-radius: 14px; padding: 10px 30px 10px 12px; }
+.note textarea { width: 100%; background: transparent; border: 0; outline: 0; resize: none; font-size: 13.5px; line-height: 1.45; text-shadow: var(--shadow); field-sizing: content; min-height: 20px; user-select: text; }
+.note .del, .todo-item .del { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; opacity: 0; transition: opacity .15s, background .15s; }
+.note:hover .del, .todo-item:hover .del { opacity: .8; }
+.note .del:hover, .todo-item .del:hover { background: var(--glass-3); opacity: 1; }
+.todo-input { margin-top: 10px; width: 100%; background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 9px 12px; outline: 0; font-size: 13.5px; user-select: text; }
+.todo-item { position: relative; display: flex; align-items: center; gap: 10px; background: var(--glass); border: 1px solid var(--stroke); border-radius: 12px; padding: 8px 30px 8px 10px; font-size: 13.5px; }
+.todo-item .chk { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(255,255,255,.6); flex: none; display: grid; place-items: center; font-size: 12px; }
+.todo-item.done .chk { background: var(--accent); border-color: var(--accent); color: #1b2140; }
+.todo-item.done .txt { text-decoration: line-through; color: var(--text-3); }
+
+/* ---------- Ortadaki büyük saat (THURSDAY stili) ---------- */
+@font-face { font-family: 'AuraClock'; src: local('Anurati'), local('Anurati Regular'), local('Anurati-Regular'); }
+#bigclock { left: 50%; top: 9vh; transform: translateX(-50%); text-align: center; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.25); }
+#bigclock .day { font-family: var(--clock-font, 'AuraClock'), 'Bahnschrift', var(--font-display); font-weight: 300; font-size: calc(96px * var(--clock-scale, 1)); line-height: 1; letter-spacing: .34em; margin-right: -.34em; white-space: nowrap; }
+body:not(.custom-font) #bigclock .day { font-stretch: condensed; font-weight: 200; }
+#bigclock .date { margin-top: 14px; font-size: calc(21px * var(--clock-scale, 1)); letter-spacing: .14em; font-weight: 500; }
+#bigclock .time { margin-top: 2px; font-size: calc(19px * var(--clock-scale, 1)); letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+
+/* ---------- Hava durumu ---------- */
+#weather { right: 48px; top: 18px; width: 290px; height: 68px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; background: rgba(255,255,255,.07); border: 1px solid var(--stroke); border-radius: 22px; }
+.w-icon { flex: none; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.88); color: #36406a; display: grid; place-items: center; font-size: 28px; text-shadow: none; }
+.w-info { flex: 1; min-width: 0; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.22); }
+.w-city { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; }
+.w-city .pin { flex: none; width: 14px; height: 14px; }
+.w-temp { font-size: 38px; font-weight: 400; line-height: 1; }
+.w-desc { font-size: 13px; color: var(--text-2); }
+.w-loc { display: flex; align-items: center; gap: 6px; margin: 12px 0 14px; font-size: 17px; }
+.w-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--glass); border: 1px solid var(--stroke); border-radius: 18px; }
+.chip .ci { font-size: 17px; opacity: .9; }
+.chip small { display: block; font-size: 12px; color: var(--text-2); }
+.chip b { font-weight: 500; font-size: 16px; }
+
+/* ---------- Dijital saat ---------- */
+#clock { right: 420px; top: 340px; width: 300px; }
+.c-head { display: flex; align-items: center; gap: 6px; font-size: 18px; }
+.c-head .gear { margin-left: auto; width: 26px; height: 26px; font-size: 14px; border: 0; background: var(--glass); }
+.c-time { text-align: right; font-size: 62px; font-weight: 600; line-height: 1.1; margin-top: 18px; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+.c-date { text-align: right; font-size: 16px; color: var(--text-2); margin-bottom: 14px; }
+.wc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wc { background: var(--glass); border: 1px solid var(--stroke); border-radius: 16px; padding: 8px 10px; }
+.wc .top, .wc .bot { display: flex; justify-content: space-between; align-items: center; }
+.wc .top { font-size: 13.5px; } .wc .top small { font-size: 11px; color: var(--text-2); }
+.wc .bot b { font-size: 19px; font-weight: 600; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.wc .bot span { font-size: 14px; opacity: .85; }
+
+/* ---------- Medya ---------- */
+#media { right: 420px; bottom: 40px; width: 330px; background: rgba(255,255,255,.06); border: 1px solid var(--stroke); border-radius: 24px; overflow: hidden; }
+#media[data-empty] { display: none; }
+.m-art { height: 160px; background: rgba(20,24,40,.4) center/cover no-repeat; position: relative; }
+.m-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(10,14,30,.35)); }
+.m-noart { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: var(--text-3); }
+.m-art.has-art .m-noart { display: none; }
+.m-body { padding: 12px 16px 12px; }
+.m-title { font-size: 17px; font-weight: 600; }
+.m-artist { font-size: 13.5px; color: var(--text-2); margin-top: 1px; }
+.m-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); margin-top: 12px; overflow: hidden; cursor: pointer; }
+.m-bar div { height: 100%; width: 0; background: #fff; border-radius: 4px; }
+.m-times { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-2); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.m-ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 4px; }
+.m-ctrl .big { width: 48px; height: 48px; font-size: 22px; background: rgba(255,255,255,.9); color: #1b2140; }
+.m-ctrl .big:hover { background: #fff; }
+
+/* ---------- Sistem & zamanlayıcılar (küçük) ---------- */
+.mini { width: 290px; display: flex; gap: 8px; }
+#stats { right: 48px; top: 98px; }
+#timers { right: 48px; top: 162px; }
+.tile { position: relative; flex: 1; min-width: 0; height: 56px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid var(--stroke); display: flex; align-items: center; gap: 7px; padding: 0 7px; }
+.tile[hidden] { display: none; }
+.tile .ti { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.85); color: #36406a; display: grid; place-items: center; font-size: 14px; text-shadow: none; }
+.tile b { display: block; font-size: 15px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile small { display: block; font-size: 10.5px; color: var(--text-2); }
+.tile.click { cursor: pointer; transition: background .15s; }
+.tile.click:hover { background: rgba(255,255,255,.14); }
+.tile.running .ti { background: var(--accent); }
+.cd-add { position: absolute; right: 4px; bottom: -9px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.tile:hover .cd-add { opacity: 1; }
+.cd-add button { font-size: 10px; padding: 1px 7px; border-radius: 99px; background: rgba(40,46,80,.9); }
+
+/* ---------- Çalışma alanları ---------- */
+#workspaces { left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 3px; padding: 5px; border-radius: 99px; background: rgba(14,18,34,.45); border: 1px solid var(--stroke); }
+.ws { width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-3); transition: background .12s; }
+.ws:hover { background: rgba(255,255,255,.16); }
+.ws.exists { color: #fff; }
+.ws.cur { background: rgba(255,255,255,.9); color: #151a2c; font-weight: 600; text-shadow: none; }
+/* ---------- Görselleştirici ---------- */
+#viz { position: fixed; left: 0; bottom: 0; width: 100vw; height: 140px; pointer-events: none; z-index: -1; }
+
+/* ---------- Tüm uygulamalar ---------- */
+#categories { right: 48px; top: 232px; width: 290px; padding: 12px; background: rgba(255,255,255,.07); border: 1px solid var(--stroke); border-radius: 22px; }
+.apps-head { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
+.apps-head h3 { margin: 0; font-size: 18px; font-weight: 400; }
+.apps-head input { flex: 1; min-width: 0; background: rgba(255,255,255,.1); border: 1px solid var(--stroke); border-radius: 99px; padding: 6px 12px; outline: 0; font-size: 12.5px; user-select: text; }
+.apps-head input:focus { border-color: var(--accent); }
+.item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; max-height: max(88px, min(568px, calc(100vh - 420px))); overflow-y: auto; }
+.item-grid::-webkit-scrollbar { width: 0; }
+.cat-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 4px 4px 0; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.cat-head::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); }
+.item .ico.ytm { background: #e5252a; color: #fff; }
+.item { height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0;padding: 8px 2px; border-radius: 16px; font-size: 12px; transition: background .15s; }
+.item:hover { background: rgba(255,255,255,.12); }
+.item span { max-width: 100%; }
+.item .ico { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 26px; }
+.item .ico img { width: 36px; height: 36px; object-fit: contain; }
+.apps-empty { grid-column: 1 / -1; text-align: center; font-size: 12.5px; color: var(--text-2); padding: 20px 8px; }
+/* seçilen saat fontu tarih ve saate de uygulanır */
+body.custom-font #bigclock .date, body.custom-font #bigclock .time { font-family: var(--clock-font, 'Segoe UI Variable Display'), 'Segoe UI', sans-serif; }
+
+/* ---------- Müzik videosu + sözler arka planı ---------- */
+#mbg { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; background: #000; }
+#mbg[hidden] { display: none; }
+#mbg .mbg-cover { position: absolute; inset: -60px; background: center/cover no-repeat; filter: blur(40px) brightness(.55) saturate(1.3); }
+#mbg .mbg-video { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); border: 0; opacity: 0; transition: opacity .8s; }
+#mbg .mbg-video.on { opacity: 1; }
+#mbg .mbg-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 62%, rgba(0,0,0,.15), rgba(0,0,0,.55) 75%), linear-gradient(180deg, rgba(0,0,0,.25), transparent 30%, transparent 60%, rgba(0,0,0,.5)); }
+#mbg .mbg-lyrics { position: absolute; left: 50%; top: 40vh; width: min(900px, 70vw); height: 44vh; transform: translateX(-50%); overflow: hidden; text-align: center;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+#mbg .mbg-lines p { margin: 0; padding: 6px 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.25; color: rgba(255,255,255,.38);
+  text-shadow: 0 2px 18px rgba(0,0,0,.6); transition: color .3s, transform .3s; }
+#mbg .mbg-lines p.cur { color: #fff; font-size: 40px; transform: scale(1.02); }
+#mbg .mbg-lines p.past { color: rgba(255,255,255,.22); }
+#mbg .mbg-lines .plain { transition: transform 1s linear; } #mbg .mbg-lines .plain p { font-size: 24px; color: rgba(255,255,255,.75); }
+#mbg .mbg-meta { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); text-align: center; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+#mbg .mbg-meta b { display: block; font-size: 18px; } #mbg .mbg-meta span { display: block; font-size: 14px; color: var(--text-2); }
+#mbg .mbg-meta small { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); }

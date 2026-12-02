@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html, body { height: 100%; }
+    body { color: #fff; background: rgba(28, 30, 44, .35); overflow-y: auto; }
+    body::-webkit-scrollbar { width: 0; }
+    #root { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .media { display: flex; gap: 14px; align-items: center; }
+    .art { width: 64px; height: 64px; border-radius: 10px; flex: none; background: rgba(255,255,255,.1) center/cover; display: grid; place-items: center; font-size: 28px; color: var(--text-3); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+    .art.has { color: transparent; }
+    .info { flex: 1; min-width: 0; }
+    .app { font-size: 11px; color: var(--text-2); }
+    .t { font-size: 14.5px; font-weight: 600; margin-top: 1px; }
+    .a { font-size: 12px; color: var(--text-2); }
+    .row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+    .row .icon-btn { width: 28px; height: 28px; font-size: 14px; border-radius: 6px; }
+    .row .icon-btn.big { background: rgba(255,255,255,.12); }
+    .times { margin-left: auto; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .prog { height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; cursor: pointer; margin-top: -4px; }
+    .prog div { height: 100%; width: 0; background: var(--accent); }
+    body.no-media .media, body.no-media .prog { display: none; }
+
+    h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--text-3); }
+    section { border-top: 1px solid var(--stroke); padding-top: 10px; }
+    .dev { width: 100%; display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-radius: 7px; font-size: 12.5px; text-align: left; color: var(--text-2); }
+    .dev:hover { background: rgba(255,255,255,.08); }
+    .dev span { flex: 1; min-width: 0; }
+    .dev i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.45); flex: none; }
+    .dev.on { color: #fff; background: rgba(255,255,255,.1); }
+    .dev.on i { background: var(--accent); border-color: var(--accent); }
+
+    .line { display: flex; align-items: center; gap: 10px; }
+    .line .icon-btn { width: 30px; height: 30px; font-size: 17px; border-radius: 6px; flex: none; position: relative; }
+    .line .icon-btn img { width: 20px; height: 20px; }
+    .line.muted .icon-btn img, .line.muted .icon-btn svg { opacity: .35; }
+    .line.muted .icon-btn::after { content: ''; position: absolute; width: 24px; height: 2px; background: #ff8a8a; transform: rotate(-45deg); }
+    .mid { flex: 1; min-width: 0; }
+    .name { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .name span { min-width: 0; }
+    .badge { flex: none; font-size: 10px; padding: 0 6px; border-radius: 99px; background: rgba(120, 230, 150, .2); color: #9df0b3; visibility: hidden; }
+    .line.sounding .badge { visibility: visible; }
+    input[type=range] { display: block; width: 100%; -webkit-appearance: none; height: 4px; margin: 7px 0 5px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p, 50%), rgba(255,255,255,.18) var(--p, 50%)); outline: 0; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #3a3f58; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+    .meter { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .meter div { height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: #7ee89b; transition: transform .1s linear; }
+    .pct { width: 28px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; flex: none; }
+    #apps { display: flex; flex-direction: column; gap: 6px; }
+    /* kapalıyken eski sade görünüm: yalnızca simge, kaydırıcı ve yüzde */
+    #master .name, #master .meter { display: none; }
+    #master input[type=range] { margin: 0; }
+    .expander { display: flex; align-items: center; justify-content: space-between; margin: -4px -6px -6px; padding: 6px 8px; border-radius: 7px; font-size: 12px; color: var(--text-2); }
+    .expander:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .expander i { display: grid; font-size: 16px; transform: rotate(180deg); transition: transform .15s; }
+    .expander.open i { transform: none; }
+    #mixer { display: flex; flex-direction: column; gap: 12px; margin-top: 2px; }
+    #mixer[hidden] { display: none; }
+  </style>
+</head>
+<body class="no-media">
+  <div id="root">
+    <div class="media">
+      <div class="art" id="art"></div>
+      <div class="info">
+        <div class="app" id="app"></div>
+        <div class="t ellipsis" id="t"></div>
+        <div class="a ellipsis" id="a"></div>
+        <div class="row">
+          <button class="icon-btn" data-cmd="prev"></button>
+          <button class="icon-btn big" data-cmd="toggle" id="play"></button>
+          <button class="icon-btn" data-cmd="next"></button>
+          <span class="times" id="times"></span>
+        </div>
+      </div>
+    </div>
+    <div class="prog" id="prog"><div id="fill"></div></div>
+    <div class="line" id="master"></div>
+    <button class="expander" id="expander"><span>Ses ayarları</span><i id="chev"></i></button>
+    <div id="mixer" hidden>
+      <section><h4>Ses çıkışı</h4><div id="devices"></div></section>
+      <section><h4>Uygulamalar</h4><div id="apps"></div></section>
+    </div>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    $('[data-cmd=prev]').innerHTML = ICONS.prev;
+    $('[data-cmd=next]').innerHTML = ICONS.next;
+    $$('[data-cmd]').forEach((b) => (b.onclick = () => Media.cmd(b.dataset.cmd)));
+    $('#prog').onclick = (e) => {
+      const s = Media.state; if (!s.duration) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      Media.cmd('seek ' + (((e.clientX - r.left) / r.width) * s.duration).toFixed(1));
+    };
+
+    // Ses satırı: simge (sustur), ad, kaydırıcı, canlı seviye çubuğu
+    function makeLine(el, onMute, onVolume) {
+      el.innerHTML = `<button class="icon-btn" title="Sustur / aç"></button><div class="mid"><div class="name"><span class="ellipsis"></span><em class="badge">ses geliyor</em></div>
+        <input type="range" min="0" max="100" /><div class="meter"><div></div></div></div><span class="pct"></span>`;
+      const slider = $('input', el);
+      let holdUntil = 0, lastSent = 0, timer = null;
+      const show = (v, muted) => {
+        slider.style.setProperty('--p', v + '%');
+        $('.pct', el).textContent = muted ? '—' : v;
+        el.classList.toggle('muted', !!muted);
+      };
+      $('button', el).onclick = onMute;
+      slider.oninput = () => {
+        holdUntil = Date.now() + 700;
+        show(+slider.value, false);
+        // sürüklerken komutları seyrelt
+        clearTimeout(timer);
+        const send = () => { lastSent = Date.now(); onVolume(slider.value); };
+        if (Date.now() - lastSent > 120) send(); else timer = setTimeout(send, 120);
+      };
+      return {
+        el,
+        icon: $('button', el),
+        update(name, volume, muted, peak) {
+          $('.name span', el).textContent = name;
+          if (Date.now() > holdUntil) { slider.value = volume; show(volume, muted); }
+          const level = muted ? 0 : Math.min(1, Math.sqrt(peak || 0));
+          $('.meter div', el).style.transform = `scaleX(${level})`;
+          el.classList.toggle('sounding', !muted && peak > 0.002);
+        },
+      };
+    }
+
+    const master = makeLine($('#master'), () => Media.cmd('mute'), (v) => Media.cmd('vol ' + v));
+    let masterPeak = 0;
+    function renderMaster() {
+      const s = Media.state;
+      master.update('Ana ses', s.volume ?? 0, s.muted, masterPeak);
+      master.icon.innerHTML = s.muted || !s.volume ? ICONS.mute : ICONS.volume;
+    }
+
+    const rows = new Map();
+    let deviceKey = '';
+    aura.on('media:mixer', (m) => {
+      masterPeak = m.master;
+      renderMaster();
+      const dk = JSON.stringify(m.devices);
+      if (dk !== deviceKey) {
+        deviceKey = dk;
+        $('#devices').innerHTML = m.devices.map((d) => `<button class="dev ${d.current ? 'on' : ''}" title="${esc(d.name)}"><i></i><span class="ellipsis">${esc(d.name)}</span></button>`).join('');
+        $$('.dev').forEach((b, i) => (b.onclick = () => Media.cmd('output ' + m.devices[i].id)));
+      }
+      const seen = new Set();
+      for (const a of m.apps) {
+        seen.add(a.key);
+        let row = rows.get(a.key);
+        if (!row) {
+          const el = document.createElement('div');
+          el.className = 'line';
+          row = makeLine(el, () => Media.cmd('appmute ' + a.key), (v) => Media.cmd(`appvol ${v} ${a.key}`));
+          if (a.path) paintIcon(row.icon, { kind: 'file', path: a.path });
+          else row.icon.innerHTML = ICONS.volume;
+          rows.set(a.key, row);
+        }
+        row.update(a.name, a.volume, a.muted, a.peak);
+      }
+      for (const [key, row] of rows) if (!seen.has(key)) { row.el.remove(); rows.delete(key); }
+      // sıra değiştiyse yeniden diz
+      const box = $('#apps');
+      m.apps.forEach((a, i) => { const el = rows.get(a.key).el; if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+    });
+
+    Media.on((s, thumb) => {
+      document.body.classList.toggle('no-media', !(s.hasSession && s.title));
+      $('#app').textContent = appLabel(s.app);
+      $('#t').textContent = s.title || '';
+      $('#a').textContent = s.artist || '';
+      $('#play').innerHTML = s.status === 'Playing' ? ICONS.pause : ICONS.play;
+      $('#art').style.backgroundImage = thumb ? `url("${thumb}")` : '';
+      $('#art').classList.toggle('has', !!thumb);
+      $('#art').innerHTML = thumb ? '' : ICONS.music;
+      renderMaster();
+    });
+    setInterval(() => {
+      const s = Media.state; if (!s.hasSession) return;
+      const p = Media.position();
+      $('#fill').style.width = s.duration ? `${(100 * p) / s.duration}%` : '0';
+      $('#times').textContent = s.duration ? `${fmtTime(p)} / ${fmtTime(s.duration)}` : '';
+    }, 250);
+
+    // Ayrıntılı ayarlar açılır/kapanır; tercih hatırlanır
+    $('#chev').innerHTML = ICONS.chevronUp;
+    function setOpen(open) {
+      $('#mixer').hidden = !open;
+      $('#expander').classList.toggle('open', open);
+      localStorage.setItem('mixerOpen', open ? '1' : '');
+    }
+    $('#expander').onclick = () => setOpen($('#mixer').hidden);
+    setOpen(!!localStorage.getItem('mixerOpen'));
+
+    // Pencere yüksekliği içeriğe göre ayarlanır
+    new ResizeObserver(() => aura.send('flyout:size', Math.ceil($('#root').getBoundingClientRect().height))).observe($('#root'));
+    Media.init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Arch Desk</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="desktop.css" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="widgets.css" />
+</head>
+<body>
+
+  <!-- Takvim -->
+  <section class="widget" id="calendar" data-w="calendar">
+    <header><span id="cal-title"></span>
+      <div class="cal-nav"><button class="circle" id="cal-prev"></button><button class="circle" id="cal-next"></button></div>
+    </header>
+    <div class="cal-grid" id="cal-grid"></div>
+  </section>
+
+  <!-- Notlar -->
+  <section class="widget panel" id="notes" data-w="notes">
+    <header><h3>Notlar</h3><button class="add-btn" id="note-add"></button></header>
+    <div class="list" id="note-list"></div>
+  </section>
+
+  <!-- Yapılacaklar -->
+  <section class="widget panel" id="todo" data-w="todo">
+    <header><h3>Yapılacaklar</h3><button class="add-btn" id="todo-add"></button></header>
+    <input id="todo-input" class="todo-input" placeholder="Yeni görev… (Enter)" hidden />
+    <div class="list" id="todo-list"></div>
+  </section>
+
+  <!-- Ortadaki büyük saat -->
+  <section class="widget" id="bigclock" data-w="bigclock">
+    <div class="day" id="bc-day">THURSDAY</div>
+    <div class="date" id="bc-date"></div>
+    <div class="time" id="bc-time"></div>
+  </section>
+
+  <!-- Hava durumu -->
+  <section class="widget" id="weather" data-w="weather">
+    <div class="w-icon" id="w-icon"></div>
+    <div class="w-temp" id="w-temp">--°C</div>
+    <div class="w-info">
+      <div class="w-city"><span class="pin"></span><span class="ellipsis" id="w-city"></span></div>
+      <div class="w-desc ellipsis" id="w-desc">yükleniyor…</div>
+    </div>
+  </section>
+
+  <!-- Dijital saat + dünya saatleri -->
+  <section class="widget" id="clock" data-w="clock">
+    <div class="c-head"><span class="pin"></span><span id="c-city"></span></div>
+    <div class="c-time" id="c-time"></div>
+    <div class="c-date" id="c-date"></div>
+    <div class="wc-grid" id="wc-grid"></div>
+  </section>
+
+  <!-- Medya -->
+  <section class="widget" id="media" data-w="media">
+    <div class="m-art" id="m-art"><div class="m-noart"></div></div>
+    <div class="m-body">
+      <div class="m-title ellipsis" id="m-title"></div>
+      <div class="m-artist ellipsis" id="m-artist"></div>
+      <div class="m-bar"><div id="m-fill"></div></div>
+      <div class="m-times"><span id="m-pos">0:00</span><span id="m-app"></span><span id="m-dur">0:00</span></div>
+      <div class="m-ctrl">
+        <button class="icon-btn" data-cmd="prev"></button>
+        <button class="icon-btn big" data-cmd="toggle" id="m-play"></button>
+        <button class="icon-btn" data-cmd="next"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sistem -->
+  <section class="widget mini" id="stats" data-w="stats">
+    <div class="tile" id="t-cpu"><span class="ti" data-i="cpu"></span><div><b>0%</b><small>CPU</small></div></div>
+    <div class="tile" id="t-ram"><span class="ti" data-i="ram"></span><div><b>0%</b><small>RAM</small></div></div>
+    <div class="tile" id="t-bat" hidden><span class="ti" data-i="battery"></span><div><b>-</b><small>Pil</small></div></div>
+  </section>
+
+  <!-- Zamanlayıcılar -->
+  <section class="widget mini" id="timers" data-w="timers">
+    <div class="tile click" id="t-focus" title="Tıkla: başlat/duraklat · Sağ tık: sıfırla · Tekerlek: süre"><span class="ti" data-i="focus"></span><div><b>25:00</b><small>Odak</small></div></div>
+    <div class="tile click" id="t-sw" title="Tıkla: başlat/durdur · Sağ tık: sıfırla"><span class="ti" data-i="stopwatch"></span><div><b>0:00</b><small>Krono</small></div></div>
+    <div class="tile click" id="t-cd" title="Tıkla: başlat/duraklat · Sağ tık: sıfırla"><span class="ti" data-i="hourglass"></span><div><b>0:00</b><small>Sayaç</small></div>
+      <div class="cd-add"><button data-add="60">+1m</button><button data-add="300">+5m</button></div></div>
+  </section>
+
+  <!-- Çalışma alanları -->
+  <section class="widget" id="workspaces" data-w="workspaces"></section>
+
+  <!-- Tüm uygulamalar -->
+  <section class="widget" id="categories" data-w="categories">
+    <div class="apps-head"><h3>Uygulamalar</h3><input id="app-search" placeholder="Ara…" spellcheck="false" autocomplete="off" /></div>
+    <div class="item-grid" id="app-grid"></div>
+  </section>
+
+  <canvas id="viz"></canvas>
+
+  <script src="common.js"></script>
+  <script src="fonts/list.js"></script>
+  <script src="widgets-list.js"></script>
+  <script src="desktop.js"></script>
+  <script src="widgets.js"></script>
+  <script src="widgets2.js"></script>
+  <script src="widgets3.js"></script>
+  <script src="widgets4.js"></script>
+  <script src="musicbg.js"></script>
+</body>
+</html>

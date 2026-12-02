@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    .bar { display: inline-flex; align-items: center; height: 30px; padding: 0 4px; border-radius: 8px; background: rgba(8, 10, 16, .66); border: 1px solid var(--stroke); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .item { display: flex; align-items: baseline; gap: 5px; padding: 0 9px; }
+    .item + .item { border-left: 1px solid rgba(255, 255, 255, .14); }
+    .item[hidden] { display: none; }
+    .item span { font-size: 10.5px; font-weight: 600; color: var(--accent); }
+    .name { max-width: 150px; font-weight: 600; display: block; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="item" id="i-name" hidden><b class="name ellipsis" id="name"></b></div>
+    <div class="item"><span>FPS</span><b id="fps">-</b></div>
+    <div class="item"><span>CPU</span><b id="cpu">-</b></div>
+    <div class="item"><span>RAM</span><b id="ram">-</b></div>
+    <div class="item" id="g1" hidden><span>GPU</span><b id="gpu"></b></div>
+    <div class="item" id="g2" hidden><span>VRAM</span><b id="vram"></b></div>
+    <div class="item"><span id="tl">SAAT</span><b id="time">-</b></div>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    aura.on('overlay:stats', (s) => {
+      $('#i-name').hidden = !s.game;
+      $('#name').textContent = s.game ? s.game.name : '';
+      $('#fps').textContent = s.fps.denied ? 'yetki gerekli' : s.fps.value ?? '-';
+      $('#cpu').textContent = s.cpu + '%';
+      $('#ram').textContent = s.ram + '%';
+      $('#g1').hidden = $('#g2').hidden = !s.gpu;
+      if (s.gpu) { $('#gpu').textContent = `${s.gpu.load}% ${s.gpu.temp}°C`; $('#vram').textContent = `${(s.gpu.used / 1024).toFixed(1)}/${(s.gpu.total / 1024).toFixed(1)} GB`; }
+      const d = new Date();
+      $('#tl').textContent = s.game ? 'SÜRE' : 'SAAT';
+      $('#time').textContent = s.game ? fmtTime((Date.now() - s.game.since) / 1000) : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Launchpad</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    body { height: 100vh; background: rgba(10, 12, 20, .45); display: flex; flex-direction: column; align-items: center; padding-top: 7vh; animation: in .18s ease-out; }
+    @keyframes in { from { opacity: 0; transform: scale(1.03); } }
+    .search { width: 320px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); }
+    .search svg { width: 16px; height: 16px; opacity: .7; }
+    .search input { flex: 1; background: none; border: 0; outline: 0; font-size: 15px; user-select: text; }
+    .search input::placeholder { color: var(--text-3); }
+    .grid { margin-top: 5vh; width: min(1180px, 90vw); flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 26px 12px; align-content: start; padding-bottom: 6vh; }
+    .grid::-webkit-scrollbar { width: 0; }
+    .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: 16px; text-shadow: var(--shadow); }
+    .app:hover, .app.sel { background: rgba(255,255,255,.12); }
+    .app .ico { width: 64px; height: 64px; display: grid; place-items: center; font-size: 40px; transition: transform .12s; }
+    .app:hover .ico { transform: scale(1.08); }
+    .app .ico img { width: 58px; height: 58px; }
+    .app span { font-size: 12.5px; max-width: 110px; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--text-2); }
+    .hint { position: fixed; bottom: 18px; font-size: 12px; color: var(--text-3); }
+  </style>
+</head>
+<body>
+  <div class="search"><span id="sic"></span><input id="q" placeholder="Ara" spellcheck="false" autocomplete="off" autofocus /></div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">Esc ya da boş alana tıkla: kapat · Enter: ilk uygulamayı aç · Ctrl+Alt+A</div>
+  <script src="common.js"></script>
+  <script>
+    $('#sic').innerHTML = ICONS.search;
+    const q = $('#q'), grid = $('#grid');
+    let all = [], sel = 0;
+    const close = () => aura.send('launchpad:close');
+    const lower = (t) => t.toLocaleLowerCase('tr');
+    function draw() {
+      const s = lower(q.value.trim());
+      const shown = s ? all.filter((a) => lower(a.name).includes(s)) : all;
+      sel = Math.min(sel, Math.max(0, shown.length - 1));
+      grid.innerHTML = '';
+      shown.forEach((a, i) => {
+        const b = document.createElement('button');
+        b.className = 'app' + (s && i === sel ? ' sel' : ''); b.title = a.name;
+        b.innerHTML = `<div class="ico"></div><span class="ellipsis">${esc(a.name)}</span>`;
+        paintIcon($('.ico', b), a);
+        b.onclick = (e) => { e.stopPropagation(); aura.invoke('apps:open', a.id); close(); };
+        grid.appendChild(b);
+      });
+      if (!shown.length) grid.innerHTML = '<div class="empty">Sonuç yok.</div>';
+    }
+    (async () => {
+      const [apps, cats] = await Promise.all([aura.invoke('apps:list'), aura.invoke('apps:categories')]);
+      const seen = new Set();
+      all = [...(cats || []).flatMap((c) => c.items || []), ...apps].filter((a) => a?.id && !seen.has(a.name) && seen.add(a.name))
+        .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+      draw();
+    })();
+    q.oninput = () => { sel = 0; draw(); };
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter') grid.querySelectorAll('.app')[sel]?.click();
+      if (e.key === 'ArrowDown') { sel++; draw(); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
+    });
+    document.body.onclick = (e) => { if (e.target === document.body || e.target === grid) close(); };
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+  </script>
+</body>
+</html>
