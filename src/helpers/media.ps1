@@ -1,4 +1,4 @@
-# Arch Desk medya yardimcisi
+# Cyaturn Desk medya yardimcisi
 # stdout: JSON satirlari ({type:'state'} / {type:'thumb'} / {type:'mixer'})
 # stdin : komutlar (toggle, next, prev, seek <sn>, vol <0-100>, vol+, vol-, mute,
 #         mixer on|off, appvol <0-100> <surec>, appmute <surec>, output <aygitId>)
@@ -31,8 +31,8 @@ function Write-Msg($obj) {
 }
 
 function Get-Session {
-  # Arch Desk icindeki YouTube Music onceliklidir; duraklatilmisken baska bir sey caliyorsa o gosterilir
-  $own = @($mgr.GetSessions()) | Where-Object { $_.SourceAppUserModelId -match '^(com\.aura\.desk|electron\.exe)$' } | Select-Object -First 1
+  # Cyaturn Desk icindeki YouTube Music onceliklidir; duraklatilmisken baska bir sey caliyorsa o gosterilir
+  $own = @($mgr.GetSessions()) | Where-Object { $_.SourceAppUserModelId -match '^(com\.(cyaturn|arch|aura)\.desk|electron\.exe)$' } | Select-Object -First 1
   if ($own -and "$($own.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing') { return $own }
   $cur = $mgr.GetCurrentSession()
   if ($cur -and "$($cur.GetPlaybackInfo().PlaybackStatus)" -eq 'Playing') { return $cur }

@@ -45,7 +45,7 @@
   <script>
     $('[data-cmd=prev]').innerHTML = ICONS.prev;
     $('[data-cmd=next]').innerHTML = ICONS.next;
-    // Şarkı alanı her zaman Arch Desk'teki YouTube Music'i açar; hiçbir şey çalmıyorken oynat tuşu da
+    // Şarkı alanı her zaman Cyaturn Desk'teki YouTube Music'i açar; hiçbir şey çalmıyorken oynat tuşu da
     const playing = () => Media.state.hasSession && Media.state.title;
     $$('[data-cmd]').forEach((b) => (b.onclick = () => (b.id === 'play' && !playing() ? aura.send('music:open') : Media.cmd(b.dataset.cmd))));
     $('#art').onclick = $('#txt').onclick = () => aura.send('music:open');

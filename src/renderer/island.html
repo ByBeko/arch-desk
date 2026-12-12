@@ -71,7 +71,7 @@
       isl.classList.toggle('notif', note);
       aura.send('island:size', want === 'small' ? 210 : 380, want === 'big' ? 128 : want === 'note' ? 66 : 38);
     }
-    // Arch Desk bildirimleri (zamanlayıcı, telefondan dosya, pil...) adada birkaç saniye görünür
+    // Cyaturn Desk bildirimleri (zamanlayıcı, telefondan dosya, pil...) adada birkaç saniye görünür
     aura.on('island:notify', (n) => {
       $('#ni').innerHTML = ICONS[n.icon] || ICONS.bell;
       $('#nt').textContent = n.title; $('#nb').textContent = n.body;
@@ -86,7 +86,7 @@
       const has = s.hasSession && s.title;
       isl.classList.toggle('idle', !has);
       isl.classList.toggle('playing', s.status === 'Playing');
-      $('#t').textContent = has ? s.title : 'Arch Desk';
+      $('#t').textContent = has ? s.title : 'Cyaturn Desk';
       $('#a').textContent = has ? s.artist || appLabel(s.app) : 'Müziği aç';
       $('#play').innerHTML = s.status === 'Playing' ? ICONS.pause : ICONS.play;
       $('#art').style.backgroundImage = thumb ? `url("${thumb}")` : '';

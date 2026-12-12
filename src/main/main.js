@@ -6,25 +6,32 @@ const { pathToFileURL } = require('url');
 
 // Veriler AppData yerine kullanıcı klasöründe: paketli uygulamalardan başlatıldığında AppData yalıtılır
 // ve Wallpaper Engine eklenen duvar kağıtlarını göremez
-// Aura Desk'ten gelenlerin ayarları ilk açılışta yeni klasöre taşınır (taşınamazsa kopyalanır)
-const DATA_DIR = path.join(os.homedir(), '.arch-desk'), OLD_DATA_DIR = path.join(os.homedir(), '.aura-desk');
+// Aura Desk / Arch Desk'ten gelenlerin ayarları ilk açılışta yeni klasöre taşınır (taşınamazsa kopyalanır)
+const DATA_DIR = path.join(os.homedir(), '.cyaturn-desk');
+const OLD_NAMES = ['.arch-desk', '.aura-desk'];
+const OLD_DATA_DIR = OLD_NAMES.map((n) => path.join(os.homedir(), n)).find((p) => fs.existsSync(p)) || null;
 const QUIT_ONLY = process.argv.includes('--quit');
 // "--quit" yalnızca çalışan örneği kapatır; taşınmamış kurulumda eski klasördeki örneğe ulaşır
-const QUIT_OLD = QUIT_ONLY && !fs.existsSync(DATA_DIR) && fs.existsSync(OLD_DATA_DIR);
-if (QUIT_OLD) app.setPath('userData', OLD_DATA_DIR);
-else if (!fs.existsSync(DATA_DIR) && fs.existsSync(OLD_DATA_DIR)) {
+const QUIT_OLD = QUIT_ONLY && !fs.existsSync(DATA_DIR) && !!OLD_DATA_DIR;
+if (QUIT_OLD) app.setPath('userData', fs.realpathSync(OLD_DATA_DIR));
+else if (!fs.existsSync(DATA_DIR) && OLD_DATA_DIR) {
+  const real = fs.realpathSync(OLD_DATA_DIR);
   try {
-    fs.renameSync(OLD_DATA_DIR, DATA_DIR);
-    // eski yolu kaydetmiş kısayollar ve Wallpaper Engine çalışmaya devam etsin
-    try { fs.symlinkSync(DATA_DIR, OLD_DATA_DIR, 'junction'); } catch {}
+    fs.renameSync(real, DATA_DIR);
+    // eski yolları kaydetmiş kısayollar ve Wallpaper Engine çalışmaya devam etsin
+    for (const n of OLD_NAMES) {
+      const p = path.join(os.homedir(), n);
+      try { if (fs.lstatSync(p, { throwIfNoEntry: false })) fs.rmSync(p, { force: true }); } catch {}
+      try { fs.symlinkSync(DATA_DIR, p, 'junction'); } catch {}
+    }
   } catch {
-    try { fs.cpSync(OLD_DATA_DIR, DATA_DIR, { recursive: true, filter: (p) => !/[\\/](tap|Cache|Code Cache|GPUCache|DawnGraphiteCache|DawnWebGPUCache)$/.test(p) }); }
+    try { fs.cpSync(real, DATA_DIR, { recursive: true, filter: (p) => !/[\\/](tap|Cache|Code Cache|GPUCache|DawnGraphiteCache|DawnWebGPUCache)$/.test(p) }); }
     catch (e) { console.error('ayarlar taşınamadı', e); }
   }
   // ayarlardaki eski klasör yolları yeniye çevrilir
   try {
     const f = path.join(DATA_DIR, 'settings.json');
-    if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').split('.aura-desk').join('.arch-desk'));
+    if (fs.existsSync(f)) fs.writeFileSync(f, OLD_NAMES.reduce((t, n) => t.split(n).join('.cyaturn-desk'), fs.readFileSync(f, 'utf8')));
   } catch {}
 }
 if (!QUIT_OLD) app.setPath('userData', DATA_DIR);
@@ -71,7 +78,7 @@ const primary = () => screen.getPrimaryDisplay();
 const keepOpen = (w) => w.on('close', (e) => { if (!app.isQuitting) e.preventDefault(); });
 
 // ---------------- Güvenlik ----------------
-// İstekler yalnızca Arch Desk'in kendi sayfalarından kabul edilir
+// İstekler yalnızca Cyaturn Desk'in kendi sayfalarından kabul edilir
 const OWN_PAGES = decodeURIComponent(pathToFileURL(path.join(__dirname, '..', 'renderer') + path.sep).href).toLowerCase();
 const trusted = (e) => {
   try { return decodeURIComponent(e.senderFrame.url).toLowerCase().startsWith(OWN_PAGES); } catch { return false; }
@@ -107,7 +114,7 @@ function checkCovered() {
 function createDesktop() {
   desktopWin = new BrowserWindow({
     ...primary().workArea, type: 'toolbar', frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false,
-    skipTaskbar: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Arch Desk',
+    skipTaskbar: true, hasShadow: false, show: false, backgroundColor: '#00000000', title: 'Cyaturn Desk',
     webPreferences: { preload: PRELOAD, backgroundThrottling: false },
   });
   desktopWin.setIgnoreMouseEvents(true);
@@ -361,7 +368,7 @@ function openPanel(page) {
   const wa = primary().workArea;
   panelWin = new BrowserWindow({
     width: Math.min(1040, wa.width - 40), height: Math.min(760, wa.height - 40), minWidth: 760, minHeight: 520,
-    frame: false, backgroundMaterial: 'mica', backgroundColor: '#00000000', title: 'Arch Desk', icon: trayIcon(),
+    frame: false, backgroundMaterial: 'mica', backgroundColor: '#00000000', title: 'Cyaturn Desk', icon: trayIcon(),
     show: false, webPreferences: { preload: PRELOAD },
   });
   panelWin.loadFile(R('panel.html'), page ? { hash: page } : undefined);
@@ -489,7 +496,7 @@ let iconCache = null;
 function trayIcon() { return iconCache || (iconCache = nativeImage.createFromPath(ICON)); }
 
 function rebuildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('Arch Desk'); tray.on('click', () => openPanel()); }
+  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('Cyaturn Desk'); tray.on('click', () => openPanel()); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Yönetim paneli\tCtrl+Alt+P', click: () => openPanel() },
     { label: 'Müzik\tCtrl+Alt+M', click: openMusic },
@@ -577,7 +584,7 @@ function setupIpc() {
   ipcMain.on('musicbg:toggle', () => setSettings({ musicBg: { enabled: !store.get('musicBg').enabled } }));
   ipcMain.handle('musicbg:find', (_e, q) => {
     if (!q || typeof q !== 'object') return null;
-    const own = /com.arch.desk|electron/i.test(String(media.state.app || '')) && music.current() === 'youtube';
+    const own = /com.cyaturn.desk|electron/i.test(String(media.state.app || '')) && music.current() === 'youtube';
     return musicbg.find({ title: String(q.title || ''), artist: String(q.artist || ''), duration: Number(q.duration) || 0, ytId: own ? music.youtubeId() : null });
   });
   ipcMain.on('island:size', (e, w, h) => {
@@ -762,7 +769,7 @@ function layout() {
 // ---------------- Başlangıç ----------------
 app.whenReady().then(() => {
   store.all();
-  app.setAppUserModelId('com.arch.desk');
+  app.setAppUserModelId('com.cyaturn.desk');
 
   // Ses görselleştirici için sistem sesi (loopback) yakalama
   session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => {
@@ -798,7 +805,7 @@ app.whenReady().then(() => {
     if (s.hasSession !== prev.hasSession) updateOverlays();
   });
   media.on('thumb', (t) => broadcast('media:thumb', t));
-  // Arch Desk'in kendi görselleştirici oturumu listede gösterilmez
+  // Cyaturn Desk'in kendi görselleştirici oturumu listede gösterilmez
   media.on('mixer', (m) => alive(flyoutWin) && flyoutWin.webContents.send('media:mixer', { ...m, apps: m.apps.filter((a) => a.path !== process.execPath) }));
   media.start();
 

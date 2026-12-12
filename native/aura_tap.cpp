@@ -1,6 +1,6 @@
-// Arch Desk görev çubuğu bileşeni: Windows 11 görev çubuğunun XAML arka planını gizler.
+// Cyaturn Desk görev çubuğu bileşeni: Windows 11 görev çubuğunun XAML arka planını gizler.
 // Explorer'a XAML tanılama arabirimiyle (InitializeXamlDiagnosticsEx) yüklenir.
-// "Local\AuraDeskTaskbarClear" olayı var olduğu sürece arka plan gizlidir; Arch Desk kapanınca
+// "Local\AuraDeskTaskbarClear" olayı var olduğu sürece arka plan gizlidir; Cyaturn Desk kapanınca
 // (ya da çökünce) olay yok olur ve görünüm kendiliğinden geri gelir.
 //
 // Derleme: zig c++ -target x86_64-windows-gnu -shared -O2 -s -o aura_tap.dll aura_tap.cpp aura_tap.def -lole32 -loleaut32 -luser32
@@ -199,7 +199,7 @@ private:
         ReleaseSRWLockExclusive(&g_lock);
         if (!stored) { reinterpret_cast<IUnknown *>(ui)->Release(); return; }
         Log(L"bulundu: gorev cubugu arka plani");
-        // Arch Desk görev çubuğuna ulaşıldığını bu işaretten anlar
+        // Cyaturn Desk görev çubuğuna ulaşıldığını bu işaretten anlar
         wchar_t found[64];
         wsprintfW(found, L"Local\\AuraDeskTapFound9-%lu", GetCurrentProcessId());
         static HANDLE foundEvent = nullptr;
@@ -263,7 +263,7 @@ public:
             if (service) service->Release();
             return hr;
         }
-        // Arch Desk aynı Explorer'a ikinci kez yüklemesin diye işaret bırak
+        // Cyaturn Desk aynı Explorer'a ikinci kez yüklemesin diye işaret bırak
         wchar_t marker[64];
         wsprintfW(marker, L"Local\\AuraDeskTap10-%lu", GetCurrentProcessId());
         CreateEventW(nullptr, TRUE, FALSE, marker);

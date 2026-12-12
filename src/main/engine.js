@@ -1,4 +1,4 @@
-// Arch Desk'in kendi duvar kağıdı motoru (Wallpaper Engine gerekmez):
+// Cyaturn Desk'in kendi duvar kağıdı motoru (Wallpaper Engine gerekmez):
 // resimler Windows duvar kağıdı olarak ayarlanır, video ve web içerikleri en alttaki bir pencerede oynatılır
 const path = require('path');
 const fs = require('fs');
@@ -45,7 +45,7 @@ function showWindow(visual, win32, display, index) {
   hide(index);
   const win = new BrowserWindow({
     ...display.bounds, frame: false, show: false, focusable: false, skipTaskbar: true, resizable: false,
-    enableLargerThanScreen: true, backgroundColor: '#000000', title: 'Arch Duvar Kağıdı',
+    enableLargerThanScreen: true, backgroundColor: '#000000', title: 'Cyaturn Duvar Kağıdı',
     // Web duvar kağıtları yabancı kod çalıştırır: köprü verilmez. Video sayfası yalnızca kısıtlı köprüyü alır
     webPreferences: { preload: visual.kind === 'web' ? undefined : path.join(__dirname, 'wallpaper-preload.js'), sandbox: true, contextIsolation: true,
       nodeIntegration: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' },

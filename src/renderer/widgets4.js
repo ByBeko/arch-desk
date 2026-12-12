@@ -36,7 +36,7 @@
     const label = (hz) => (hz >= 1000 ? hz / 1000 + 'k' : hz);
     ew.innerHTML = `<select class="x-sel x-eqp">${Object.keys(info.presets).map((k) => `<option value="${k}">${PRESET_NAMES[k] || k}</option>`).join('')}<option value="custom">Özel</option></select>
       <div class="x-eq">${info.bands.map((hz, i) => `<label><input type="range" min="-12" max="12" step="1" value="${info.gains[i]}" orient="vertical" data-i="${i}" /><small>${label(hz)}</small></label>`).join('')}</div>
-      <p class="x-empty">Arch Desk içindeki YouTube Music ve SoundCloud'a uygulanır.</p>`;
+      <p class="x-empty">Cyaturn Desk içindeki YouTube Music ve SoundCloud'a uygulanır.</p>`;
     const sel = $('.x-eqp', ew), sliders = $$('input', ew);
     sel.value = info.preset in info.presets ? info.preset : 'custom';
     const send = (preset) => aura.invoke('eq:set', sliders.map((s) => +s.value), preset);
@@ -86,7 +86,7 @@
   // ---------- Menü çubuğu (ekranın üstü) ----------
   const mb = widgets.menubar;
   mb.innerHTML = `<div class="x-mb"><div class="x-mbl"><button class="x-mblogo" title="Yönetim paneli">${ICONS.star}</button>
-      <button data-m="panel"><b>Arch Desk</b></button><button data-m="launch">Uygulamalar</button><button data-m="wall">Duvar kağıdı</button>
+      <button data-m="panel"><b>Cyaturn Desk</b></button><button data-m="launch">Uygulamalar</button><button data-m="wall">Duvar kağıdı</button>
       <button data-m="music">Müzik</button><button data-m="files">Dosyalar</button></div>
     <div class="x-mbr"><span class="x-mbnow ellipsis"></span><button data-m="wifi" title="Wi‑Fi">${ICONS.wifi}</button><button data-m="vol" class="x-mbvol"></button>
       <span class="x-mbbat"></span><button data-m="quick" class="x-mbclock"></button></div></div>`;
@@ -111,11 +111,11 @@
 
   // ---------- Temalar ----------
   const THEMES = [
-    ['Arch', null], ['Mavi', '#a8c7ff'], ['Sakura', '#ffb3c7'], ['Orman', '#8fd19e'],
+    ['Cyaturn', null], ['Mavi', '#a8c7ff'], ['Sakura', '#ffb3c7'], ['Orman', '#8fd19e'],
     ['Mor', '#c3a6ff'], ['Altın', '#ffd36e'], ['Buz', '#9be7ff'], ['Kırmızı', '#ff7a7a'],
   ];
   const tw = widgets.themes;
-  tw.innerHTML = `<div class="x-themes">${THEMES.map(([n, c]) => `<button data-c="${c || ''}" title="${n}"><i style="background:${c || '#ff8a3d'}"></i><small>${n}</small></button>`).join('')}</div>
+  tw.innerHTML = `<div class="x-themes">${THEMES.map(([n, c]) => `<button data-c="${c || ''}" title="${n}"><i style="background:${c || '#4ec5b9'}"></i><small>${n}</small></button>`).join('')}</div>
     <div class="x-line"><span>Görselleştirici</span><span class="x-seg"><button data-v="bars">Çubuk</button><button data-v="wave">Dalga</button></span></div>`;
   $$('[data-c]', tw).forEach((b) => (b.onclick = () => aura.invoke('settings:set', { theme: { accent: b.dataset.c || null } })));
   $$('[data-v]', tw).forEach((b) => (b.onclick = () => aura.invoke('settings:set', { theme: { viz: b.dataset.v }, widgets: { visualizer: true } })));

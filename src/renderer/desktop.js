@@ -279,7 +279,7 @@ async function startViz() {
     const level = (i) => { const k = Math.abs(i - half); return data[Math.floor(Math.pow(k / half, 1.6) * data.length * 0.7)] / 255; };
     if (settings.theme?.viz === 'wave') {
       // dolu dalga (Temalar widget'ından seçilir), tema rengiyle
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff8a3d';
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4ec5b9';
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, accent); grad.addColorStop(1, accent + '10');
       ctx.fillStyle = grad; ctx.globalAlpha = 0.75;
@@ -334,7 +334,7 @@ const MUSIC_NAMES = { youtube: 'YouTube Music', soundcloud: 'SoundCloud', spotif
 // Bölümler: Müzik, kayıtlı kategoriler, sonra hiçbirinde olmayan uygulamalar
 function sections() {
   const music = { name: 'Müzik', color: '#ff6b6b', items: [{ name: MUSIC_NAMES[settings.music?.provider] || 'YouTube Music', music: true }] };
-  // eski YouTube Music kısayolu yerine Arch Desk'inki gösterilir
+  // eski YouTube Music kısayolu yerine Cyaturn Desk'inki gösterilir
   const saved = categories.map((c) => ({ ...c, items: c.items.filter((i) => lower(i.name) !== 'youtube music') }));
   const used = new Set([music, ...categories].flatMap((c) => c.items.map((i) => lower(i.name))));
   const hidden = new Set(settings.apps?.hidden || []);
@@ -348,7 +348,7 @@ function renderApps() {
     const shown = q ? c.items.filter((a) => lower(a.name).includes(q)) : c.items;
     if (!shown.length) continue;
     const head = document.createElement('div');
-    head.className = 'cat-head'; head.textContent = c.name; head.style.setProperty('--cat', c.color || '#ff8a3d');
+    head.className = 'cat-head'; head.textContent = c.name; head.style.setProperty('--cat', c.color || '#4ec5b9');
     appGrid.append(head, ...shown.map(appTile));
   }
   if (!appGrid.children.length) appGrid.innerHTML = `<div class="apps-empty">Sonuç yok.</div>`;

@@ -138,7 +138,7 @@ em.up { color: #7ee89b; font-style: normal; } em.down { color: #ff9c9c; font-sty
 .x-lkmeta { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13.5px; } .x-lkmeta small { color: var(--text-2); font-size: 12px; }
 .x-lkctl { display: flex; } .x-lkctl .icon-btn { width: 30px; height: 30px; font-size: 15px; }
 
-/* ---------- Arch Desk ortak kart görünümü ----------
+/* ---------- Cyaturn Desk ortak kart görünümü ----------
    Tüm widget'lar aynı cam kartı, köşe yarıçapını ve vurgu rengini kullanır.
    backdrop-filter bilerek yok: oyunlarda FPS düşürüyordu. */
 :root {

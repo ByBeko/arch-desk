@@ -27,12 +27,12 @@ function page() {
     ? files.map((f, i) => `<a class="f" href="f/${i}" download><b>${esc(f.name)}</b><small>${size(f.size)} · indir</small></a>`).join('')
     : '<p class="e">Bilgisayardan paylaşılan dosya yok.</p>';
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arch Desk</title><style>
+<title>Cyaturn Desk</title><style>
 body{margin:0;font:16px system-ui,sans-serif;background:#0d0f16;color:#fff;padding:22px}h1{font-size:22px;margin:0 0 4px}p{color:#aab}
 .f{display:flex;flex-direction:column;gap:3px;padding:14px;margin:8px 0;border-radius:14px;background:#1b1f2d;color:#fff;text-decoration:none}.f small{color:#9ab}
 .e{padding:10px 0}label{display:block;margin-top:22px;padding:18px;border-radius:14px;background:#a8c7ff;color:#111;text-align:center;font-weight:600}
 input{display:none}#s{margin-top:12px;color:#cde}</style></head><body>
-<h1>Arch Desk</h1><p>Bilgisayarla dosya alışverişi</p><h3>Bilgisayardan</h3>${list}
+<h1>Cyaturn Desk</h1><p>Bilgisayarla dosya alışverişi</p><h3>Bilgisayardan</h3>${list}
 <h3>Bilgisayara gönder</h3><label>Dosya seç ve gönder<input id="i" type="file" multiple></label><div id="s"></div>
 <script>
 const s=document.getElementById('s');

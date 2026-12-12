@@ -1,6 +1,6 @@
 // Şeffaf görev çubuğu. 'own': yarı saydamlık (win32.js, ek program gerekmez).
 // Tam şeffaf / renkli / bulanık / akrilik: kurulu TranslucentTB arka planda motor olarak kullanılır;
-// ayarı Arch Desk yazar, programı kendisi başlatır ve tepsi simgesini gizler.
+// ayarı Cyaturn Desk yazar, programı kendisi başlatır ve tepsi simgesini gizler.
 const fs = require('fs');
 const path = require('path');
 const { execFile, spawn } = require('child_process');
@@ -25,7 +25,7 @@ function writeConfig(mode, color) {
   const accent = ACCENT[mode] || 'normal';
   const tint = mode === 'tint' || mode === 'blur' || mode === 'acrylic' ? color : '#00000000';
   const cur = cfg.desktop_appearance || {};
-  // Arch Desk yönetirken ayrı bir tepsi simgesi gösterilmez; yönetmiyorken eski haline döner
+  // Cyaturn Desk yönetirken ayrı bir tepsi simgesi gösterilmez; yönetmiyorken eski haline döner
   const managed = NEEDS_TTB.has(mode);
   if (cur.accent === accent && cur.color === tint && !!cfg.hide_tray === managed) return true;
   if (raw !== null) {

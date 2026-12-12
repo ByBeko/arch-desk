@@ -1,5 +1,5 @@
 // Ekran renk filtreleri (Windows Büyüteç API'si): tüm ekrana uygulanır, her ekran kartında çalışır,
-// oyunların içine müdahale etmez. Arch Desk kapanınca Windows etkiyi kendiliğinden kaldırır.
+// oyunların içine müdahale etmez. Cyaturn Desk kapanınca Windows etkiyi kendiliğinden kaldırır.
 const koffi = require('koffi');
 
 const DEFAULTS = { saturation: 100, brightness: 0, contrast: 100, warmth: 0 };

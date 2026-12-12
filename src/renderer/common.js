@@ -128,7 +128,7 @@ function paintIcon(el, item) {
 function appLabel(id = '') {
   const s = id.toLowerCase();
   if (s.includes('spotify')) return 'Spotify';
-  if (s.includes('com.arch.desk') || s.includes('electron')) return 'Arch Desk';
+  if (s.includes('com.cyaturn.desk') || s.includes('electron')) return 'Cyaturn Desk';
   if (s.includes('chrome')) return 'Chrome';
   if (s.includes('msedge')) return 'Edge';
   if (s.includes('firefox') || s.includes('308046b0af4a39cb')) return 'Firefox';
@@ -137,7 +137,7 @@ function appLabel(id = '') {
   return id.split('!')[0].replace(/\.exe$/i, '').split('.').pop() || 'Medya';
 }
 
-// Tema rengi (Temalar widget'ı): tüm Arch Desk pencereleri aynı vurgu rengini kullanır
+// Tema rengi (Temalar widget'ı): tüm Cyaturn Desk pencereleri aynı vurgu rengini kullanır
 (() => {
   if (!window.aura?.invoke) return;
   const set = (s) => {

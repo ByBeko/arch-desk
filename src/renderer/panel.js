@@ -284,7 +284,7 @@ const PAGE_DESC = {
   speed: 'Gereksiz dosyaları temizle, açılışta başlayan programları yönet.',
   nvidia: 'Ekran kartı bilgisi, çözünürlük ve yenileme hızı, eşitleme (V-Sync) ve oyun başına grafik ayarları.',
   fragma: 'Ayrı kurulan fragma programının durumu ve ayarları.',
-  system: 'Arch Desk ile ilgili genel ayarlar.',
+  system: 'Cyaturn Desk ile ilgili genel ayarlar.',
 };
 $$('.page').forEach((p) => {
   const h = $('h2.big', p), d = PAGE_DESC[p.dataset.page];
@@ -769,7 +769,7 @@ $('#nv-all').onclick = async () => {
   loadNvGames();
 };
 $('#nv-undo').onclick = async () => {
-  $('#nv-msg').textContent = (await aura.invoke('nvidia:restore')) ? 'Arch Desk öncesindeki tercihlere dönüldü.' : 'Bazı tercihler geri alınamadı.';
+  $('#nv-msg').textContent = (await aura.invoke('nvidia:restore')) ? 'Cyaturn Desk öncesindeki tercihlere dönüldü.' : 'Bazı tercihler geri alınamadı.';
   loadNvGames();
 };
 
@@ -809,7 +809,7 @@ $('#nv-apply').onclick = () => applyNv(nvSelected());
 $('#nv-perf').onclick = () => applyNv(nvSchema.presets.performance);
 $('#nv-quality').onclick = () => applyNv(nvSchema.presets.quality);
 $('#nv-3d-undo').onclick = async () => {
-  $('#nv-3d-msg').textContent = (await aura.invoke('nvidia:driverRestore')) ? 'Arch Desk öncesindeki sürücü ayarlarına dönüldü.' : 'Bazı ayarlar geri alınamadı.';
+  $('#nv-3d-msg').textContent = (await aura.invoke('nvidia:driverRestore')) ? 'Cyaturn Desk öncesindeki sürücü ayarlarına dönüldü.' : 'Bazı ayarlar geri alınamadı.';
   readNvValues();
 };
 
@@ -818,7 +818,7 @@ $('#fr-site').onclick = () => aura.send('link:open', 'fragma');
 $$('[data-link]').forEach((b) => (b.onclick = () => aura.send('link:open', b.dataset.link)));
 
 // ---------- Fragma ----------
-// Durumun tek kaynağı fragma'nın kendisidir; Arch Desk ayarlarında saklanmaz
+// Durumun tek kaynağı fragma'nın kendisidir; Cyaturn Desk ayarlarında saklanmaz
 let frState = null;
 const FR_TEXT = { on: 'Açık', off: 'Kapalı', unknown: 'Durum bilinmiyor', missing: 'Kurulu değil' };
 function showFragma(state) {
@@ -917,7 +917,7 @@ async function loadGameOpt() {
   for (const g of list) {
     const row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = `<div class="l"><b>${esc(g.name)}</b><small>${g.found ? (g.changed ? 'Arch Desk değiştirdi · yedek var' : 'Özgün ayarlar') : 'Ayar dosyası bulunamadı; oyunu bir kez aç'}</small></div>
+    row.innerHTML = `<div class="l"><b>${esc(g.name)}</b><small>${g.found ? (g.changed ? 'Cyaturn Desk değiştirdi · yedek var' : 'Özgün ayarlar') : 'Ayar dosyası bulunamadı; oyunu bir kez aç'}</small></div>
       ${g.found ? '<button class="btn" data-l="performance">Performans</button><button class="btn" data-l="balanced">Dengeli</button><button class="btn" data-l="quality">Kalite</button>' : ''}${g.changed ? '<button class="btn" data-l="undo">Geri al</button>' : ''}`;
     $$('[data-l]', row).forEach((b) => (b.onclick = async () => {
       const level = b.dataset.l;

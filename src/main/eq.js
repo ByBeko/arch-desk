@@ -1,4 +1,4 @@
-// Ekolayzer: Windows'un tüm sesine değil, Arch Desk içinde çalan müziğe (YouTube Music, SoundCloud) uygulanır.
+// Ekolayzer: Windows'un tüm sesine değil, Cyaturn Desk içinde çalan müziğe (YouTube Music, SoundCloud) uygulanır.
 // Sistem geneli ekolayzer ses sürücüsü gerektirir. Sayfadaki oynatıcı 5 bantlı Web Audio süzgecinden geçirilir.
 const BANDS = [60, 230, 910, 3600, 14000];
 const PRESETS = {

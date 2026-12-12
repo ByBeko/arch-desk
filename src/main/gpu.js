@@ -78,7 +78,7 @@ async function games(list) {
 
 const write = (exe, data) => (data ? run('reg', ['add', KEY, '/v', exe, '/t', 'REG_SZ', '/d', data, '/f']) : run('reg', ['delete', KEY, '/v', exe, '/f']));
 
-// on: oyunu NVIDIA kartında çalıştır; kapatınca Arch Desk'ten önceki değere dönülür
+// on: oyunu NVIDIA kartında çalıştır; kapatınca Cyaturn Desk'ten önceki değere dönülür
 const loadBackup = () => new Map((store.get('nvidia').backup || []).map((x) => [x.exe, x.data]));
 const saveBackup = (map) => [...map].map(([exe, data]) => ({ exe, data }));
 

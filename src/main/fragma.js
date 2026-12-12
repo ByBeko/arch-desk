@@ -17,7 +17,7 @@ function read(args, lang, timeout = 20000) {
     (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout || ''}${stderr || ''}`.replace(/\x1b\[[0-9;]*m/g, '').trim() })));
 }
 
-// Durumu değiştiren komutlar: bağımsız çalışır, Arch Desk kapansa da fragma etkilenmez
+// Durumu değiştiren komutlar: bağımsız çalışır, Cyaturn Desk kapansa da fragma etkilenmez
 function act(args, timeout = 120000) {
   const file = exe();
   if (!file) return Promise.resolve(false);

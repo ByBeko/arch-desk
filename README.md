@@ -1,12 +1,14 @@
-<p align="center"><img src="assets/icon-128.png" width="96" alt="Arch Desk" /></p>
+<p align="center"><img src="assets/icon-128.png" width="96" alt="Cyaturn Desk" /></p>
 
-<h1 align="center">Arch Desk</h1>
+<h1 align="center">Cyaturn Desk</h1>
 
 <p align="center">Windows 11 için masaüstü katmanı: widget'lar, çalan şarkının videosu ve sözleriyle canlı arka plan, şeffaf görev çubuğu, duvar kağıdı motoru, müzik, oyun ve ekran araçları.</p>
 
+<p align="center"><img src="assets/banner.png" width="720" alt="" /></p>
+
 ## Kurulum
 
-[Releases](../../releases) sayfasından **Arch Desk Setup** dosyasını indirip çalıştırın. Arch Desk tepsi simgesinden yönetilir; yönetim paneli `Ctrl+Alt+P` ile açılır.
+[Releases](../../releases) sayfasından **Cyaturn Desk Setup** dosyasını indirip çalıştırın. Cyaturn Desk tepsi simgesinden yönetilir; yönetim paneli `Ctrl+Alt+P` ile açılır.
 
 > Uygulama imzalı değildir; Windows SmartScreen ilk açılışta uyarı gösterebilir (**Ek bilgi → Yine de çalıştır**).
 
@@ -27,7 +29,7 @@ npm run dist
 
 Çalışan örneği kapatmak için tepsi simgesi → Çıkış, ya da `npx electron . --quit`.
 
-Aura Desk'ten geçenlerin ayarları ilk açılışta `%USERPROFILE%\.aura-desk` klasöründen `%USERPROFILE%\.arch-desk` klasörüne kendiliğinden taşınır.
+Aura Desk ya da Arch Desk'ten geçenlerin ayarları ilk açılışta `%USERPROFILE%\.arch-desk` / `.aura-desk` klasöründen `%USERPROFILE%\.cyaturn-desk` klasörüne kendiliğinden taşınır.
 
 
 ## Yönetim paneli (Ctrl+Alt+P)
@@ -59,7 +61,7 @@ YouTube Music, yönetim panelinin **YouTube Music** sayfasının içinde çalı�
 ## Şeffaf görev çubuğu
 
 - **Yarı şeffaf:** ek program gerekmez; görev çubuğunun tamamı saydamlaşır.
-- **Tam şeffaf / renkli / bulanık / akrilik:** kurulu **TranslucentTB** gerekir. Arch Desk ayarını yazar, arka planda başlatır ve tepsi simgesini gizler.
+- **Tam şeffaf / renkli / bulanık / akrilik:** kurulu **TranslucentTB** gerekir. Cyaturn Desk ayarını yazar, arka planda başlatır ve tepsi simgesini gizler.
 
 ## Monitör başına duvar kağıdı
 
@@ -67,7 +69,7 @@ YouTube Music, yönetim panelinin **YouTube Music** sayfasının içinde çalı�
 
 ## Wallpaper Engine olmadan
 
-Kendi eklediğiniz ve seçicideki **İndir** ile aldığınız duvar kağıtları Arch Desk'in kendi motoruyla gösterilir: resimler Windows duvar kağıdı olarak ayarlanır; video ve web içerikleri en alttaki bir pencerede oynatılır (masaüstü simgelerini örter). İndirilen *sahne* öğelerinden yalnızca ana görsel alınır (hareket ve efektler gelmez). Wallpaper Engine ayarları sayfası yalnızca Wallpaper Engine ile çalışır.
+Kendi eklediğiniz ve seçicideki **İndir** ile aldığınız duvar kağıtları Cyaturn Desk'in kendi motoruyla gösterilir: resimler Windows duvar kağıdı olarak ayarlanır; video ve web içerikleri en alttaki bir pencerede oynatılır (masaüstü simgelerini örter). İndirilen *sahne* öğelerinden yalnızca ana görsel alınır (hareket ve efektler gelmez). Wallpaper Engine ayarları sayfası yalnızca Wallpaper Engine ile çalışır.
 
 ## Oyun özellikleri
 
@@ -92,12 +94,12 @@ Kendi eklediğiniz ve seçicideki **İndir** ile aldığınız duvar kağıtlar�
 
 - Saat yazı tipi panelde **Saat & Hava** sayfasından seçilir: 8 hazır font (lisansları `src/renderer/fonts`), Anurati ya da kendi dosyanız.
 - Açık duvar kağıdının Wallpaper Engine ayarları panelin **Duvar Kağıdı** sayfasındadır.
-- **FluentFlyout** açıkken Arch Desk'in ses/medya penceresiyle çakışır.
-- Ayarlar: `%USERPROFILE%\.arch-desk\settings.json`
+- **FluentFlyout** açıkken Cyaturn Desk'in ses/medya penceresiyle çakışır.
+- Ayarlar: `%USERPROFILE%\.cyaturn-desk\settings.json`
 
 ## Fragma
 
-Ayrı kurulan **fragma** programı yönetim panelinin **Fragma** sayfasından yönetilir: durum, aç/kapat, site listesi ve ekleme, engel testi, uygulama desteği. Arch Desk kapanınca fragma çalışmaya devam eder.
+Ayrı kurulan **fragma** programı yönetim panelinin **Fragma** sayfasından yönetilir: durum, aç/kapat, site listesi ve ekleme, engel testi, uygulama desteği. Cyaturn Desk kapanınca fragma çalışmaya devam eder.
 
 ## NVIDIA
 
@@ -115,7 +117,7 @@ Görev çubuğu bilgi widget'ı panel → Görev Çubuğu sayfasındadır. Bilgi
 
 ## Pano geçmişi
 
-Panel → **Pano Geçmişi** (`Ctrl+Alt+V`): kopyalanan metinleri listeler; arama, yeniden kopyalama, sabitleme ve silme vardır. Başlangıçta kapalıdır. En fazla 300 kayıt `%USERPROFILE%\.arch-desk\clipboard.dat` dosyasında Windows hesabına bağlı şifreyle saklanır; hiçbir yere gönderilmez. Parola yöneticilerinin gizli işaretledikleri kaydedilmez, diğer kopyalanan parolalar kaydedilebilir. Masaüstü widget'ı (Ekran Düzeni) son kayıtları gösterir; görev çubuğu öğesi (Görev Çubuğu) tıklanınca küçük bir liste açar.
+Panel → **Pano Geçmişi** (`Ctrl+Alt+V`): kopyalanan metinleri listeler; arama, yeniden kopyalama, sabitleme ve silme vardır. Başlangıçta kapalıdır. En fazla 300 kayıt `%USERPROFILE%\.cyaturn-desk\clipboard.dat` dosyasında Windows hesabına bağlı şifreyle saklanır; hiçbir yere gönderilmez. Parola yöneticilerinin gizli işaretledikleri kaydedilmez, diğer kopyalanan parolalar kaydedilebilir. Masaüstü widget'ı (Ekran Düzeni) son kayıtları gösterir; görev çubuğu öğesi (Görev Çubuğu) tıklanınca küçük bir liste açar.
 
 ## Müzik
 
@@ -150,11 +152,11 @@ Görev çubuğu müzik widget'ındaki **ekran/söz düğmesi** (sonraki şarkı 
 Hepsi Panel → Ekran Düzeni'nden açılır (başlangıçta kapalı):
 
 - **Telefona dosya:** "Dosya gönder" ya da "Telefondan al" deyince bir QR kodu çıkar. Aynı Wi‑Fi'daki telefon kodu okutunca açılan sayfadan bilgisayardaki dosyaları indirir ya da telefondan dosya gönderir (İndirilenler'e kaydedilir). Adres rastgele bir anahtar içerir, yalnızca yerel ağda açıktır ve 15 dakika kullanılmazsa kapanır. İlk seferde Windows Güvenlik Duvarı izin isteyebilir.
-- **Ekolayzer:** 5 bant ve hazır ayarlar (Düz, Bas, Vokal, Tiz, Pop, Rock, Elektronik). Arch Desk içindeki YouTube Music ve SoundCloud'a uygulanır; Windows'un tüm sesine uygulanamaz (ses sürücüsü gerekir).
+- **Ekolayzer:** 5 bant ve hazır ayarlar (Düz, Bas, Vokal, Tiz, Pop, Rock, Elektronik). Cyaturn Desk içindeki YouTube Music ve SoundCloud'a uygulanır; Windows'un tüm sesine uygulanamaz (ses sürücüsü gerekir).
 - **Dock:** ekranın altında sabitlenmiş uygulamalar, Launchpad ve müzik düğmesi; üzerine gelince büyür. Arama widget'ında bir uygulamanın yanındaki 📌 ile eklenir, sağ tıkla çıkarılır.
 - **Launchpad** (`Ctrl+Alt+A`, Dock ya da tepsi menüsü): tüm uygulamalar tam ekran ızgarada, aramalı.
-- **Menü çubuğu:** ekranın üstünde Arch Desk menüsü, çalan şarkı, Wi‑Fi, ses, pil, tarih ve saat (saate tıklayınca Windows hızlı ayarları).
-- **Temalar:** tüm Arch Desk pencerelerinin vurgu rengi ve ses görselleştiricisinin biçimi (çubuk / dalga).
+- **Menü çubuğu:** ekranın üstünde Cyaturn Desk menüsü, çalan şarkı, Wi‑Fi, ses, pil, tarih ve saat (saate tıklayınca Windows hızlı ayarları).
+- **Temalar:** tüm Cyaturn Desk pencerelerinin vurgu rengi ve ses görselleştiricisinin biçimi (çubuk / dalga).
 - **Göstergeler:** CPU, RAM, GPU ve C diski halka göstergeleri.
 - **Kilit ekranı saati:** büyük saat, tarih ve şimdi çalıyor kartı.
 - **Ada bildirimleri:** Dinamik ada; zamanlayıcı bitince, telefondan dosya gelince, şarja takılınca ve pil %20'nin altına inince kısa bir bildirim gösterir. Windows'un diğer uygulama bildirimleri gösterilemez (Windows bu izni yalnızca Mağaza uygulamalarına verir).

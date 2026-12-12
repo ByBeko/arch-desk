@@ -1,6 +1,6 @@
 {
-  "name": "arch-desk",
-  "productName": "Arch Desk",
+  "name": "cyaturn-desk",
+  "productName": "Cyaturn Desk",
   "version": "0.1.0",
   "description": "Windows için masaüstü widget'ları, şeffaf görev çubuğu, duvar kağıdı motoru, müzik ve oyun araçları",
   "main": "src/main/main.js",
@@ -28,8 +28,8 @@
   },
   "author": "ByBeko",
   "build": {
-    "appId": "com.arch.desk",
-    "productName": "Arch Desk",
+    "appId": "com.cyaturn.desk",
+    "productName": "Cyaturn Desk",
     "directories": {
       "output": "dist"
     },
@@ -52,7 +52,7 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Arch Desk",
+      "shortcutName": "Cyaturn Desk",
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico"
     }

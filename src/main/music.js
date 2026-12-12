@@ -34,7 +34,7 @@ const external = (url) => { if (/^https?:/i.test(url)) shell.openExternal(url); 
 
 function create(id) {
   const provider = PROVIDERS[id];
-  // preload yok: uzak sayfa Arch Desk köprüsüne erişemez
+  // preload yok: uzak sayfa Cyaturn Desk köprüsüne erişemez
   const view = new WebContentsView({ webPreferences: { partition: provider.partition, contextIsolation: true, nodeIntegration: false, sandbox: true } });
   view.setBackgroundColor('#030303');
   const wc = view.webContents;
